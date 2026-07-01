@@ -261,6 +261,131 @@ body { margin: 0; padding: 0; overflow: hidden; background-color: #0c0c0c; font-
     align-items: flex-end;
 }
 
+.ai-debug-panel {
+    position: fixed;
+    top: 120px;
+    left: 50%;
+    transform: none;
+    width: min(420px, 86vw);
+    background: rgba(10, 14, 20, 0.9);
+    border: 1px solid #3a4a58;
+    border-radius: 8px;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.65);
+    z-index: 9999;
+    color: #d4dde6;
+    font-family: 'Courier New', monospace;
+    backdrop-filter: blur(3px);
+    display: none;
+}
+.ai-debug-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(76, 93, 108, 0.55);
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+}
+.ai-debug-toggle {
+    background: #1d2732;
+    color: #9ed5ff;
+    border: 1px solid #3c5b75;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.ai-debug-body {
+    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+}
+.ai-debug-team {
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.4;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(65, 78, 92, 0.5);
+    border-radius: 6px;
+    padding: 6px 8px;
+}
+.ai-tree {
+    white-space: pre-wrap;
+    font-size: 10px;
+    color: #bfcddd;
+}
+.ai-threat-inline {
+    margin-top: 3px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+}
+.ai-threat-log {
+    margin-top: 8px;
+    border-top: 1px dashed rgba(95, 112, 126, 0.5);
+    padding-top: 6px;
+}
+.ai-threat-title {
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: #92a5b9;
+    margin-bottom: 4px;
+}
+.ai-threat-entry {
+    font-size: 10px;
+    border: 1px solid rgba(73, 88, 102, 0.55);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-bottom: 4px;
+}
+.ai-threat-badge {
+    display: inline-block;
+    min-width: 46px;
+    font-weight: 700;
+}
+.ai-threat-empty {
+    font-size: 10px;
+    color: #7f92a6;
+}
+.ai-threat-high {
+    color: #ffb9b9;
+    border-color: rgba(255, 87, 87, 0.7);
+    background: rgba(255, 55, 55, 0.15);
+}
+.ai-threat-medium {
+    color: #ffe8ac;
+    border-color: rgba(255, 189, 61, 0.65);
+    background: rgba(255, 185, 65, 0.14);
+}
+.ai-threat-low {
+    color: #b9ecff;
+    border-color: rgba(93, 197, 255, 0.55);
+    background: rgba(67, 149, 255, 0.12);
+}
+.ai-debug-control {
+    display: grid;
+    grid-template-columns: 70px 1fr;
+    align-items: center;
+    gap: 8px;
+}
+.ai-debug-control label {
+    font-size: 10px;
+    color: #90a3b8;
+    letter-spacing: 0.4px;
+}
+.ai-debug-control select {
+    background: #1a2330;
+    color: #dcecff;
+    border: 1px solid #3f5368;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    height: 24px;
+    font-family: inherit;
+}
+
 /* ========================================================================
    ⚡ 畫面收窄時的響應式軍規佈局 (Responsive Tactical Layout)
    ======================================================================== */
@@ -276,6 +401,13 @@ body { margin: 0; padding: 0; overflow: hidden; background-color: #0c0c0c; font-
         top: max(70px, 10vh) !important;
         right: 5vw !important;           /* 動態靠右：距離右邊緣 5% 的螢幕寬度 */
         align-items: flex-end !important;
+    }
+    .ai-debug-panel {
+        top: max(118px, 15vh) !important;
+        width: min(94vw, 420px);
+    }
+    .ai-debug-body {
+        grid-template-columns: 1fr;
     }
     
     /* 縮小按鈕內邊距與字型，防止在窄螢幕下溢出 */

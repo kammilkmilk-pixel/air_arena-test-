@@ -71,6 +71,25 @@
     <button id="btn-engage-blue" class="cockpit-rect-btn" style="background: rgba(0,0,0,0.5); color: #fff; border: 2px solid #aaa; padding: 6px 12px; font-weight: bold; cursor: pointer; border-radius: 16px;">規劃中</button>
 </div>
 
+<div id="ai-debug-panel" class="ai-debug-panel">
+    <div class="ai-debug-header">
+        <span id="ai-debug-title">NPC 決策樹</span>
+        <button id="btn-toggle-ai-debug" class="ai-debug-toggle">隱藏</button>
+    </div>
+    <div id="ai-debug-body" class="ai-debug-body">
+        <div id="ai-debug-content" class="ai-debug-team">NPC: 待機中</div>
+        <div class="ai-debug-control">
+            <label for="ai-override-active">人工干預</label>
+            <select id="ai-override-active">
+                <option value="auto">AUTO</option>
+                <option value="evade">EVADE</option>
+                <option value="gun">FORCE GUN</option>
+                <option value="missile">FORCE MISSILE</option>
+            </select>
+        </div>
+    </div>
+</div>
+
     <!-- ========================================================================
          🎛️ 唯一純粹的玻璃座艙 MFD 控制面板
          ======================================================================== -->

@@ -46,8 +46,8 @@ state.initialPositions = {
 };
 
 state.teams = {
-    red: { id: 'red', type: 'mig21', colorMain: '#ff0055', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] },
-    blue: { id: 'blue', type: 'mig21', colorMain: '#00bcd4', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] }
+    red: { id: 'red', type: 'mig21', colorMain: '#ff0055', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] },
+    blue: { id: 'blue', type: 'mig21', colorMain: '#00bcd4', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] }
 };
 
 state.activeTeamId = 'red';
@@ -242,6 +242,9 @@ GameContext.stateMachine = {
         t.aiState = t.aiEnabled ? 'idle' : 'player';
         t.aiStatusText = t.aiEnabled ? 'NPC: 待機中' : 'PLAYER CONTROL';
         t.aiLastAction = null;
+        t.aiManualOverride = t.aiManualOverride || 'auto';
+        t.aiThreatActive = false;
+        t.aiLastFlareTurn = t.aiLastFlareTurn ?? -99;
         if (t.aiEnabled) {
             t.ready = false;
             this.clearQueuedAction(teamId);
@@ -265,35 +268,100 @@ GameContext.stateMachine = {
         return true;
     },
 
+    setAIManualOverride(teamId, mode) {
+        const t = this.getTeamOrNull(teamId);
+        if (!t) return false;
+        const normalized = ['auto', 'evade', 'gun', 'missile'].includes(mode) ? mode : 'auto';
+        t.aiManualOverride = normalized;
+        return true;
+    },
+
+    logAIMissileThreat(teamId, action) {
+        const t = this.getTeamOrNull(teamId);
+        if (!t || !action || !action.debug || !action.debug.missileThreat) return false;
+        const turnNo = Math.max(1, Number(GameContext.state.currentTurn || 1));
+        if (t.aiThreatLastTurn === turnNo && t.aiThreatActive) return false;
+
+        const dbg = action.debug;
+        const entry = {
+            turn: turnNo,
+            distance: dbg.distance,
+            angleDeg: dbg.angleDeg,
+            closure: dbg.closure,
+            predictedSeparation: dbg.predictedSeparation,
+            enemyAspectDeg: dbg.enemyAspectDeg,
+            threatLevel: dbg.threatLevel || 'medium',
+            threatScore: typeof dbg.threatScore === 'number' ? dbg.threatScore : 0.5,
+            losBlocked: !!dbg.losBlocked,
+            coverDistance: dbg.coverDistance,
+            coverMode: dbg.coverMode || 'clear',
+            collisionRisk: dbg.collisionRisk || 'low',
+            maskScore: dbg.maskScore,
+            maskDistance: dbg.maskDistance,
+            maskState: dbg.maskState || 'none',
+            maskPathBlocked: !!dbg.maskPathBlocked,
+            flare: action.queueAction === 'flare',
+            state: action.state || 'evade'
+        };
+
+        if (!Array.isArray(t.aiThreatLog)) t.aiThreatLog = [];
+        t.aiThreatLog.unshift(entry);
+        t.aiThreatLog = t.aiThreatLog.slice(0, 12);
+        t.aiThreatLastTurn = turnNo;
+        return true;
+    },
+
     applyPilotAction(teamId, action) {
         const t = this.getTeamOrNull(teamId);
         if (!t || !action || t.isDestroyed) return false;
 
         this.setAIStatus(teamId, action.state || 'thinking', action.statusText || action.reason || 'NPC: 決策中', action);
+        if (action.debug && action.debug.missileThreat) {
+            t.aiThreatActive = true;
+            this.logAIMissileThreat(teamId, action);
+        } else {
+            t.aiThreatActive = false;
+        }
 
         if (typeof action.throttle === 'number') this.setThrottle(teamId, action.throttle);
         if (typeof action.joyX === 'number' || typeof action.joyY === 'number') {
             this.setJoystickInput(teamId, action.joyX || 0, action.joyY || 0);
         }
+        if (typeof action.yawCmd === 'number') {
+            t.pendingYaw = action.yawCmd;
+        }
+        if (typeof action.pitchCmd === 'number') {
+            t.pendingPitch = action.pitchCmd;
+        }
         if (typeof action.roll === 'number') this.setRollInput(teamId, action.roll);
         if (action.weapon) this.setWeaponMode(teamId, action.weapon);
+        t.singleMissileShot = !!action.singleMissile;
 
         if (action.powerPylons && t.pylons) {
-            t.pylons.forEach(p => {
-                if (p.state === 'standby') this.togglePylonPower(teamId, p.id);
-            });
+            const hasPoweredPylon = t.pylons.some(p => p.state === 'armed' || p.state === 'powering');
+            if (!hasPoweredPylon) {
+                const nextPylon = t.pylons.find(p => p.state === 'standby');
+                if (nextPylon) this.togglePylonPower(teamId, nextPylon.id);
+            }
         }
 
         if (action.queueAction) {
             if (action.queueAction === 'gun') this.queueAction(teamId, 'gun');
             else if (action.queueAction === 'missile') this.toggleMissileQueue(teamId);
-            else if (action.queueAction === 'flare') this.toggleFlares(teamId);
+            else if (action.queueAction === 'flare') {
+                if (!t.flaresArmed && t.flareAmmo > 0 && this.queueAction(teamId, 'flare')) {
+                    t.aiLastFlareTurn = Number(GameContext.state.currentTurn || 1);
+                }
+            }
             else this.clearQueuedAction(teamId);
         } else {
             this.clearQueuedAction(teamId);
         }
 
-        if (action.ready) this.setReady(teamId, true);
+        if (action.ready) {
+            GameContext.callService('updateTacticalPreview', t);
+            this.setReady(teamId, true);
+        }
         return true;
     },
 
@@ -317,6 +385,7 @@ GameContext.stateMachine = {
         if (!t) return false;
         t.wpnQueued = false;
         t.queuedAction = 'none';
+        t.singleMissileShot = false;
         if (t.flaresArmed) t.flaresArmed = false;
         return true;
     },

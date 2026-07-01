@@ -62,14 +62,16 @@ function processFlightPaths(ctx) {
         ctx.log[id] = { pts: [...t.pathPoints], quats: [...t.pathQuats], chain: [...t.chain], wasFlaresArmed: t.wasFlaresArmedThisTurn, damageTaken: 0 };
 
         let fireDelayCounter = 0; 
+        let singleMissileFired = false;
         if (t.pylons) {
             t.pylons.forEach(p => {
-                let isFiringNow = p.state === 'armed' && t.wpnQueued && t.weapon === 'missile';
+                let isFiringNow = p.state === 'armed' && t.wpnQueued && t.weapon === 'missile' && !(t.singleMissileShot && singleMissileFired);
                 let activeM = t.activeMissiles ? t.activeMissiles.find(m => m.pylonId === p.id) : null;
                 
                if (isFiringNow && !activeM) {
                     let launchStep = fireDelayCounter * CONFIG.rules.missileLaunchDelay; 
                     fireDelayCounter++; 
+                    singleMissileFired = true;
                     let initAP = (typeof MISSILE_MAX_AP !== 'undefined') ? MISSILE_MAX_AP : 150;
                     activeM = { pylonId: p.id, active: false, launchStep: launchStep, ap: initAP, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), exploded: false };
                     t.activeMissiles.push(activeM); p.state = 'empty'; 
@@ -77,6 +79,7 @@ function processFlightPaths(ctx) {
                 if (activeM && !activeM.exploded) ctx.log[`${id}MslTracks`][p.id] = []; 
             });
         }
+        t.singleMissileShot = false;
     });
 }
 
@@ -464,6 +467,11 @@ function finishTurnSimultaneously() {
     }
     
     GameContext.stateMachine.advanceTurn();
-    selectTeam('red'); 
+    let nextControlTeam = 'red';
+    if (!teams.red.aiEnabled && teams.blue.aiEnabled) nextControlTeam = 'red';
+    else if (teams.red.aiEnabled && !teams.blue.aiEnabled) nextControlTeam = 'blue';
+    else if (!teams.red.aiEnabled && !teams.blue.aiEnabled) nextControlTeam = GameContext.getActiveTeamId() || 'red';
+    else nextControlTeam = GameContext.getActiveTeamId() || 'red';
+    selectTeam(nextControlTeam);
     window.dispatchEvent(new CustomEvent('EnginePhaseChanged', { detail: { phase: 'planning', turn: currentTurn } }));
 }

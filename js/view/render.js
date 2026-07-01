@@ -576,6 +576,7 @@ function renderCombatFrame(currentLog, animProgress) {
 
     let bulletIdx = 0;
     ['red', 'blue'].forEach(id => {
+        if (!currentLog[id]) return;
         let t = teams[id]; 
         
         if (t.activeMissiles) {
@@ -604,10 +605,14 @@ function renderCombatFrame(currentLog, animProgress) {
             }
         }
 
-        let currentPlanePos, currentPlaneQuat;
-        if (currentLog[id].pts.length >= 2) {
+        let currentPlanePos = (t.wrapper && t.wrapper.position) ? t.wrapper.position.clone() : new THREE.Vector3();
+        let currentPlaneQuat = (t.wrapper && t.wrapper.quaternion) ? t.wrapper.quaternion.clone() : new THREE.Quaternion();
+        const hasReplayPath = currentLog[id].pts && currentLog[id].quats && currentLog[id].pts.length >= 2 && currentLog[id].quats.length >= 2;
+        if (hasReplayPath) {
             currentPlanePos = getPosAt(animProgress, currentLog[id].pts); currentPlaneQuat = getQuatAt(animProgress, currentLog[id].quats);
-            t.wrapper.position.copy(currentPlanePos); t.wrapper.quaternion.copy(currentPlaneQuat);
+            if (t.wrapper) {
+                t.wrapper.position.copy(currentPlanePos); t.wrapper.quaternion.copy(currentPlaneQuat);
+            }
             if (id === tAct) { let adi = document.getElementById('adi-sky-ground'); if(adi) adi.style.transform = `rotate(${(new THREE.Euler().setFromQuaternion(currentPlaneQuat, 'YXZ').z * 180) / Math.PI}deg) translateY(${-(new THREE.Euler().setFromQuaternion(currentPlaneQuat, 'YXZ').x * 180) / Math.PI * 1.5}px)`; }
         }
 
@@ -615,9 +620,9 @@ function renderCombatFrame(currentLog, animProgress) {
         let currentNosePos = currentPlanePos.clone().add(new THREE.Vector3(0, -0.2, 1.5).applyQuaternion(currentPlaneQuat));
         
         for (let age = 0; age <= 2; age++) {
-            let logIdx = turnIdx - age; if (logIdx < 0) continue; let pastLog = battleLog[logIdx]; if (!pastLog) continue;
+            let logIdx = turnIdx - age; if (logIdx < 0) continue; let pastLog = battleLog[logIdx]; if (!pastLog || !pastLog[id]) continue;
             let logChain = pastLog[id].chain;
-            if (logChain && logChain.length > 0 && logChain[0].fire === 'gun' && pastLog[id].pts.length >= 2) {
+            if (logChain && logChain.length > 0 && logChain[0].fire === 'gun' && pastLog[id].pts && pastLog[id].pts.length >= 2) {
                 let stats = CONFIG.aircrafts[t.type || 'mig21'].throttleStats[logChain[0].throttle || 2] || { gunRangeMult: 1.0 }; 
                 let dRange = GUN_RANGE * stats.gunRangeMult;
                 

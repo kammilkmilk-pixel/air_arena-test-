@@ -153,6 +153,7 @@ window.GameContext = {
             aiEnabled: !!team.aiEnabled,
             aiState: team.aiState || 'player',
             aiStatusText: team.aiStatusText || 'PLAYER CONTROL',
+            aiManualOverride: team.aiManualOverride || 'auto',
             pendingPitch: team.pendingPitch,
             pendingYaw: team.pendingYaw,
             pendingRoll: team.pendingRoll,
