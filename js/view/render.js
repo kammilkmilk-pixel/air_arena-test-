@@ -56,6 +56,92 @@ ground.receiveShadow = true;
 scene.add(ground);
 
 const obstacles = [];
+const cityObstacles = [];
+const cityCollisionProxies = [];
+let cityRoot = null;
+
+const collisionProxyMaterial = new THREE.MeshBasicMaterial({
+    color: 0xff00ff,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false
+});
+
+function buildCityCollisionProxy(source) {
+    if (!source) return null;
+    const box = new THREE.Box3().setFromObject(source);
+    if (!Number.isFinite(box.min.x) || !Number.isFinite(box.max.x)) return null;
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const footprint = Math.max(size.x, size.z);
+    const elevated = box.min.y > 2.5;
+    const slabLike = size.y > 0.2 && size.y < 6 && footprint > 5;
+    if (!elevated || !slabLike) return null;
+
+    const height = Math.max(box.max.y, 3);
+    const proxy = new THREE.Mesh(
+        new THREE.BoxGeometry(size.x, height, size.z),
+        collisionProxyMaterial
+    );
+    proxy.name = `CITY_SOLID_FOOTPRINT_PROXY_${source.name || 'mesh'}`;
+    proxy.position.set(center.x, height / 2, center.z);
+    proxy.userData.isCollisionProxy = true;
+    proxy.userData.sourceCityObstacle = source;
+    return proxy;
+}
+
+function pickCitySubset(mode, items) {
+    if (!items.length) return [];
+    if (mode === 'blank') return [];
+    if (mode === 'visual-only' || mode === 'dense-urban' || mode === 'buildings' || mode === 'obstacle-stress') return [...items];
+
+    const targetCount = mode === 'sparse-urban'
+        ? Math.min(4, items.length)
+        : Math.min(8, items.length);
+    if (targetCount >= items.length) return [...items];
+
+    const selected = [];
+    const used = new Set();
+    for (let i = 0; i < targetCount; i++) {
+        const idx = targetCount === 1 ? 0 : Math.round(i * (items.length - 1) / (targetCount - 1));
+        if (!used.has(idx)) {
+            used.add(idx);
+            selected.push(items[idx]);
+        }
+    }
+    return selected;
+}
+
+function applyArenaMode(mode = (GameContext && GameContext.getArenaMode ? GameContext.getArenaMode() : 'buildings')) {
+    const arenaMode = GameContext && GameContext.sanitizeArenaMode ? GameContext.sanitizeArenaMode(mode) : 'buildings';
+    const buildingsVisible = arenaMode !== 'blank';
+    const buildingCollisionEnabled = ['sparse-urban', 'medium-urban', 'dense-urban', 'buildings', 'obstacle-stress'].includes(arenaMode);
+    const footprintProxyEnabled = ['dense-urban', 'buildings', 'obstacle-stress'].includes(arenaMode);
+    const activeCityObstacles = pickCitySubset(arenaMode, cityObstacles);
+    const activeSet = new Set(activeCityObstacles);
+
+    if (cityRoot) cityRoot.visible = buildingsVisible;
+    cityObstacles.forEach((obj) => {
+        if (obj) obj.visible = buildingsVisible && activeSet.has(obj);
+    });
+    obstacles.length = 0;
+    if (buildingCollisionEnabled) {
+        activeCityObstacles.forEach((obj) => obstacles.push(obj));
+        if (footprintProxyEnabled) {
+            cityCollisionProxies.forEach((proxy) => {
+                if (proxy && activeSet.has(proxy.userData.sourceCityObstacle)) obstacles.push(proxy);
+            });
+        }
+    }
+    window.obstacles = obstacles;
+    if (GameContext && GameContext.three) {
+        GameContext.three.obstacles = obstacles;
+        GameContext.three.cityObstacles = cityObstacles;
+        GameContext.three.cityCollisionProxies = cityCollisionProxies;
+        GameContext.three.cityRoot = cityRoot;
+    }
+    if (CONFIG.debug) console.log(`[Arena] mode=${arenaMode} visible=${buildingsVisible} collision=${buildingCollisionEnabled} activeBuildings=${activeCityObstacles.length}/${cityObstacles.length} proxies=${footprintProxyEnabled ? cityCollisionProxies.length : 0} obstacles=${obstacles.length}`);
+}
 
 // ============================================================================
 // 💨 TexturePacker 序列圖通用管理員與池化材质
@@ -191,7 +277,7 @@ GameContext.vfxReadyPromise = Promise.all([
     mats.puff.map = puffManager.texture; mats.puff.needsUpdate = true; 
     puffPool.forEach(m => { m.material.map = puffManager.texture; m.material.needsUpdate = true; });
     
-    console.log("🌟 所有 VFX 材質載入與綁定完成");
+    if (CONFIG.debug) console.log("🌟 所有 VFX 材質載入與綁定完成");
     return true;
 }).catch(err => {
     console.error("❌ VFX 材質綁定失敗:", err);
@@ -834,13 +920,14 @@ function initCityMapModel() {
 
     const gltfLoader = new THREE.GLTFLoader();
     const cityUrl = CONFIG.assets.models.city;
-    console.log(`⏳ 開始加載城市模型 (${cityUrl})...`);
+    if (CONFIG.debug) console.log(`⏳ 開始加載城市模型 (${cityUrl})...`);
 
     gltfLoader.load(
         cityUrl, 
         function (gltf) {
             const cityModel = gltf.scene;
             cityModel.name = "TACTICAL_CITY_MESH";
+            cityRoot = cityModel;
 
             // 🟢 控制開關：如果你想放棄模型原色，全部強制換成「軍規淺灰色」，請把 false 改成 true
             const FORCE_LIGHT_GRAY = false; 
@@ -891,20 +978,30 @@ function initCityMapModel() {
                         }
                     }
                     
-                    // 塞入火控碰撞矩陣，保證機砲與飛彈會打中它並爆出火花
-                    obstacles.push(child); 
+                    // Store city meshes separately; arena mode decides if they enter the active collision matrix.
+                    cityObstacles.push(child); 
                 }
             });
 
             scene.add(cityModel);
-            console.log(`🏙️ [加載成功] 城市模型部署完畢。已將 ${obstacles.length} 個建築網格注入戰術碰撞矩陣。`);
+            cityModel.updateMatrixWorld(true);
+            cityObstacles.forEach((child) => {
+                const proxy = buildCityCollisionProxy(child);
+                if (!proxy) return;
+                scene.add(proxy);
+                cityCollisionProxies.push(proxy);
+            });
+            applyArenaMode();
+            if (CONFIG.debug) console.log(`🏙️ [加載成功] 城市模型部署完畢。已登記 ${cityObstacles.length} 個建築網格，${cityCollisionProxies.length} 個足跡代理碰撞。`);
         },
         function (xhr) {
-            if (xhr.total > 0) console.log(`⏳ 城市下載進度: ${(xhr.loaded / xhr.total * 100).toFixed(1)}%`);
+            if (CONFIG.debug && xhr.total > 0) console.log(`⏳ 城市下載進度: ${(xhr.loaded / xhr.total * 100).toFixed(1)}%`);
         },
         function (error) {
             console.warn(`❌ 城市模型載入失敗 (${cityUrl})，改用程序建築群。`, error);
-            window.AssetFallbacks.buildProceduralCity(scene, obstacles);
+            cityRoot = window.AssetFallbacks.buildProceduralCity(scene, cityObstacles);
+            cityRoot.updateMatrixWorld(true);
+            applyArenaMode();
         }
     );
 }
@@ -918,6 +1015,10 @@ GameContext.three = {
     renderer,
     controls,
     obstacles,
+    cityObstacles,
+    cityCollisionProxies,
+    cityRoot,
+    applyArenaMode,
     threatEnvGroup,
     get ghost() {
         return {
@@ -929,3 +1030,10 @@ GameContext.three = {
         };
     }
 };
+
+GameContext.registerService('setArenaMode', applyArenaMode);
+try {
+    const savedArenaMode = window.localStorage && window.localStorage.getItem('airArenaArenaMode');
+    if (savedArenaMode) GameContext.state.arenaMode = GameContext.sanitizeArenaMode(savedArenaMode);
+} catch (_) {}
+applyArenaMode();

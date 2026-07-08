@@ -71,6 +71,19 @@
     <button id="btn-engage-blue" class="cockpit-rect-btn" style="background: rgba(0,0,0,0.5); color: #fff; border: 2px solid #aaa; padding: 6px 12px; font-weight: bold; cursor: pointer; border-radius: 16px;">規劃中</button>
 </div>
 
+<div id="arena-mode-panel" class="arena-mode-panel">
+    <label for="arena-mode-select">場地模式</label>
+    <select id="arena-mode-select">
+        <option value="blank">空白場地（隱藏建築/關閉碰撞）</option>
+        <option value="visual-only">建築顯示-only（顯示建築/關閉碰撞）</option>
+        <option value="sparse-urban">稀疏建築（約 4 棟）</option>
+        <option value="medium-urban">中等建築（約 8 棟）</option>
+        <option value="dense-urban" selected>密集建築（全部）</option>
+        <option value="obstacle-stress">建築壓力測試（顯示/啟用碰撞）</option>
+    </select>
+    <div id="arena-mode-status">建築物: ON / 碰撞: ON</div>
+</div>
+
 <div id="ai-debug-panel" class="ai-debug-panel">
     <div class="ai-debug-header">
         <span id="ai-debug-title">NPC 決策樹</span>
@@ -87,7 +100,43 @@
                 <option value="missile">FORCE MISSILE</option>
             </select>
         </div>
+        <div class="ai-debug-control">
+            <label for="ai-policy-mode">策略模式</label>
+            <select id="ai-policy-mode">
+                <option value="heuristic">HEURISTIC</option>
+                <option value="hybrid">HYBRID EXP</option>
+            </select>
+        </div>
     </div>
+</div>
+
+<div id="temp-score-panel" class="temp-score-panel">
+    <div class="temp-score-header">
+        <span>臨時評分面板</span>
+        <button id="btn-temp-score-reset" class="temp-score-reset">重置</button>
+    </div>
+    <div class="temp-score-row">
+        <span class="temp-score-label">HEURISTIC</span>
+        <button class="temp-score-btn" data-score-mode="heuristic" data-score-delta="-1">-1</button>
+        <span id="temp-score-heuristic" class="temp-score-value">0</span>
+        <button class="temp-score-btn" data-score-mode="heuristic" data-score-delta="1">+1</button>
+    </div>
+    <div class="temp-score-row">
+        <span class="temp-score-label">HYBRID</span>
+        <button class="temp-score-btn" data-score-mode="hybrid" data-score-delta="-1">-1</button>
+        <span id="temp-score-hybrid" class="temp-score-value">0</span>
+        <button class="temp-score-btn" data-score-mode="hybrid" data-score-delta="1">+1</button>
+    </div>
+    <div class="temp-score-row temp-score-quick-row">
+        <span id="temp-score-active-mode" class="temp-score-active">目前模式: -</span>
+        <button id="btn-temp-score-active-plus" class="temp-score-btn">目前+1</button>
+        <button id="btn-temp-score-active-minus" class="temp-score-btn">目前-1</button>
+    </div>
+    <div class="temp-score-note-row">
+        <input id="temp-score-note" type="text" maxlength="80" placeholder="備註（可選）例如：低空撞樓 / 成功鎖定" />
+        <button id="btn-temp-score-note" class="temp-score-btn">記錄</button>
+    </div>
+    <div id="temp-score-log" class="temp-score-log"></div>
 </div>
 
     <!-- ========================================================================
@@ -239,6 +288,8 @@
     <script src="js/logic/physics.js"></script>
     <script src="js/logic/weapon.js"></script>
     <script src="js/logic/combat.js"></script>
+    <script src="js/ai/pilot-tuning-defaults.js"></script>
+    <script src="js/ai/pilot-tuning.local.js" onerror="this.onerror=null;this.src='js/ai/pilot-tuning.local.example.js'"></script>
     <script src="js/ai/pilot-ai.js"></script>
     <script src="js/view/render.js"></script>
     <script src="js/view/hud.js"></script>

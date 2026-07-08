@@ -518,7 +518,9 @@ function animate() {
                         let explodeFrame = currentLog[`${id}ExplodedAt`] ? currentLog[`${id}ExplodedAt`][p.id] : undefined;
                         if (explodeFrame !== undefined && trackIdx >= explodeFrame && !p.hasBoomedThisTurn) {
                             let isSelfDestruct = currentLog[`${id}MslIsSelfDestruct`] ? currentLog[`${id}MslIsSelfDestruct`][p.id] : false;
-                            if (isSelfDestruct && !GameContext.isReplayMode()) { let banner = document.getElementById('phase-banner'); if (banner) { banner.innerHTML = `<span style="font-size:24px; color:#ff5500; font-weight:bold; text-shadow: 2px 2px 4px #000;">💥 飛彈達最大航程自毀</span>`; banner.style.opacity = '1'; setTimeout(() => banner.style.opacity = '0', 1500); } } 
+                            if (isSelfDestruct && !GameContext.isReplayMode() && typeof window.uiShowPhaseBanner === 'function') {
+                                window.uiShowPhaseBanner(`<span style="font-size:24px; color:#ff5500; font-weight:bold; text-shadow: 2px 2px 4px #000;">💥 飛彈達最大航程自毀</span>`);
+                            }
                             p.hasBoomedThisTurn = true; 
                         }
                     });

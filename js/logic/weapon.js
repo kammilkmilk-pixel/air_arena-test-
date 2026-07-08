@@ -16,10 +16,26 @@ function calculateExposedHeat(baseHeat, targetPos, targetQuat, observerPos) {
     
     // 尾部熱源最強，越往機頭熱源越弱 (簡單的 Cosine 衰減模型)
     let heatExposureRatio = (Math.cos(angle) + 1) / 2; // 範圍 0.0 ~ 1.0
+    const frontHeatFloor = (CONFIG.weapons.fox2 && CONFIG.weapons.fox2.frontAspectHeatFloor !== undefined)
+        ? CONFIG.weapons.fox2.frontAspectHeatFloor
+        : 0.06;
     // 給予一個基礎底線 (機體摩擦熱)，加上尾管熱源
-    let finalHeat = (baseHeat * 0.2) + (baseHeat * 0.8 * heatExposureRatio);
+    let finalHeat = (baseHeat * frontHeatFloor) + (baseHeat * (1 - frontHeatFloor) * heatExposureRatio);
     
     return finalHeat;
+}
+
+function getMissileAspect(targetPos, targetQuat, observerPos) {
+    const targetForward = new THREE.Vector3(0, 0, 1).applyQuaternion(targetQuat).normalize();
+    const toObserver = new THREE.Vector3().subVectors(observerPos, targetPos).normalize();
+    const frontDot = targetForward.dot(toObserver);
+    const threshold = (CONFIG.weapons.fox2 && CONFIG.weapons.fox2.frontAspectDot !== undefined)
+        ? CONFIG.weapons.fox2.frontAspectDot
+        : 0.45;
+    return {
+        frontDot,
+        frontAspect: frontDot > threshold
+    };
 }
 
 /**
@@ -30,11 +46,16 @@ function simulateMissileStep(mPos, mQuat, targetPos, targetQuat, mAP, teamObj, e
     let lostTarget = false;
     let nextPos = mPos.clone();
     let nextQuat = mQuat.clone();
+    const aspect = getMissileAspect(targetPos, targetQuat, mPos);
+    const weaponCfg = CONFIG.weapons.fox2 || {};
+    const effectiveSeekerAngle = SEEKER_ANGLE * (aspect.frontAspect ? (weaponCfg.frontAspectSeekerAngleMult || 0.55) : 1);
+    const effectiveTurnRate = MISSILE_TURN_RATE * (aspect.frontAspect ? (weaponCfg.frontAspectTurnRateMult || 0.55) : 1);
+    const directHitRange = aspect.frontAspect ? 1.1 : 2.0;
 
     // 1. 判定是否命中 (Hit Detection)
-    if (mPos.distanceTo(targetPos) < 2.0) {
+    if (mPos.distanceTo(targetPos) < directHitRange) {
         exploded = true;
-        return { pos: nextPos, quat: nextQuat, ap: 0, exploded: true, lostTarget: false };
+        return { pos: nextPos, quat: nextQuat, ap: 0, exploded: true, lostTarget: false, frontAspect: aspect.frontAspect, frontDot: aspect.frontDot };
     }
 
     // 2. 尋標頭熱源判定與誘餌干擾
@@ -54,7 +75,7 @@ function simulateMissileStep(mPos, mQuat, targetPos, targetQuat, mAP, teamObj, e
                 let angleToFlare = forward.angleTo(toFlare);
                 
                 // 如果熱焰彈在尋標頭視角內
-                if (angleToFlare <= SEEKER_ANGLE) {
+                if (angleToFlare <= effectiveSeekerAngle) {
                     let flareHeat = 150 - (flare.age * 15); // 熱焰彈會隨時間冷卻
                     let distRatio = Math.max(0.1, mPos.distanceTo(flare.pos) / SEEKER_RANGE);
                     let perceivedFlareHeat = flareHeat / (distRatio * distRatio); // 距離平方反比
@@ -70,7 +91,7 @@ function simulateMissileStep(mPos, mQuat, targetPos, targetQuat, mAP, teamObj, e
     }
 
     // 3. 尋標頭丟失判定
-    if (highestHeat < SEEKER_MIN_HEAT || forward.angleTo(new THREE.Vector3().subVectors(bestTargetPos, mPos).normalize()) > SEEKER_ANGLE) {
+    if (highestHeat < SEEKER_MIN_HEAT || forward.angleTo(new THREE.Vector3().subVectors(bestTargetPos, mPos).normalize()) > effectiveSeekerAngle) {
         lostTarget = true;
     }
 
@@ -81,7 +102,7 @@ function simulateMissileStep(mPos, mQuat, targetPos, targetQuat, mAP, teamObj, e
         // 如果有目標，進行轉向
         let desiredDir = new THREE.Vector3().subVectors(bestTargetPos, mPos).normalize();
         let desiredQuat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), desiredDir);
-        nextQuat.slerp(desiredQuat, MISSILE_TURN_RATE); 
+        nextQuat.slerp(desiredQuat, effectiveTurnRate); 
     } 
     // 如果丟失目標 (lostTarget)，nextQuat 不會改變，飛彈將沿著原來的方向直飛！
 
@@ -92,5 +113,5 @@ function simulateMissileStep(mPos, mQuat, targetPos, targetQuat, mAP, teamObj, e
     // 消耗動力 (AP)
     let nextAP = mAP - speed;
 
-    return { pos: nextPos, quat: nextQuat, ap: nextAP, exploded: false, lostTarget: lostTarget };
+    return { pos: nextPos, quat: nextQuat, ap: nextAP, exploded: false, lostTarget: lostTarget, frontAspect: aspect.frontAspect, frontDot: aspect.frontDot };
 }

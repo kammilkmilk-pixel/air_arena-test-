@@ -3,6 +3,8 @@
 // ============================================================================
 
 const CONFIG = {
+    debug: typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('dev'),
+
     assets: {
         models: {
             red: 'assets/models/mig21_red.glb',
@@ -98,6 +100,12 @@ const CONFIG = {
             fuseRange: 3.5,        
             minArmingRange: 25,    
             maxFlightRange: 65,    
+            frontAspectDot: 0.45,
+            frontAspectHeatFloor: 0.06,
+            frontAspectSeekerAngleMult: 0.55,
+            frontAspectTurnRateMult: 0.55,
+            frontAspectFuseRangeMult: 0.45,
+            frontAspectDamageMult: 0.45,
             
             model: {
                 scale: 0.3,        

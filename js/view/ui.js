@@ -6,6 +6,7 @@ function uiCurrentTeamId() { return GameContext.getActiveTeamId(); }
 function uiCurrentTeam() { return GameContext.getActiveTeam(); }
 function uiRefreshPreview(team) { GameContext.callService('updateTacticalPreview', team); }
 let uiAutoAIBattleTimer = null;
+let uiAutoAIFirstDelayDone = false;
 
 function uiClearAutoAIBattleTimer() {
     if (uiAutoAIBattleTimer) {
@@ -13,26 +14,54 @@ function uiClearAutoAIBattleTimer() {
         uiAutoAIBattleTimer = null;
     }
 }
+let uiPhaseBannerHideTimer = null;
+
+function uiShowPhaseBanner(html, persist = false) {
+    const phaseBanner = document.getElementById('phase-banner');
+    if (!phaseBanner) return;
+    if (uiPhaseBannerHideTimer) {
+        clearTimeout(uiPhaseBannerHideTimer);
+        uiPhaseBannerHideTimer = null;
+    }
+    phaseBanner.innerHTML = html;
+    phaseBanner.style.display = 'block';
+    phaseBanner.style.opacity = '1';
+    phaseBanner.style.zIndex = '9500';
+    if (!persist) {
+        uiPhaseBannerHideTimer = setTimeout(() => {
+            phaseBanner.style.opacity = '0';
+            uiPhaseBannerHideTimer = null;
+        }, 2200);
+    }
+}
+window.uiShowPhaseBanner = uiShowPhaseBanner;
 function uiAreBothTeamsAI() {
     return !!(teams.red && teams.blue && teams.red.aiEnabled && teams.blue.aiEnabled && !teams.red.isDestroyed && !teams.blue.isDestroyed);
 }
 function uiScheduleBothAITurn() {
     uiClearAutoAIBattleTimer();
     if (!uiAreBothTeamsAI() || GameContext.isAnimating() || GameContext.isReplayMode()) return;
+    const turnNo = Number(GameContext.state.currentTurn || 1);
+    if (turnNo <= 1 && Array.isArray(GameContext.state.battleLog) && GameContext.state.battleLog.length === 0) {
+        uiAutoAIFirstDelayDone = false;
+    }
+    const delayMs = uiAutoAIFirstDelayDone ? 0 : 3000;
+    const statusText = delayMs > 0 ? 'NPC: 3秒後自動提交' : 'NPC: 自動提交中';
 
-    GameContext.stateMachine.setAIStatus('red', 'autoplan', 'NPC: 3秒後自動提交');
-    GameContext.stateMachine.setAIStatus('blue', 'autoplan', 'NPC: 3秒後自動提交');
+    GameContext.stateMachine.setAIStatus('red', 'autoplan', statusText);
+    GameContext.stateMachine.setAIStatus('blue', 'autoplan', statusText);
     updateDashboardUI(teams[uiCurrentTeamId()]);
 
     uiAutoAIBattleTimer = setTimeout(() => {
         uiAutoAIBattleTimer = null;
+        if (!uiAutoAIFirstDelayDone) uiAutoAIFirstDelayDone = true;
         if (!uiAreBothTeamsAI() || GameContext.isAnimating() || GameContext.isReplayMode()) return;
         uiRunAI('red');
         uiRunAI('blue');
         if ((teams.red.ready || teams.red.isDestroyed) && (teams.blue.ready || teams.blue.isDestroyed)) {
             if (window.executeTurnSimultaneously) window.executeTurnSimultaneously();
         }
-    }, 3000);
+    }, delayMs);
 }
 function uiTeamLabel(teamId) {
     const t = teams[teamId];
@@ -60,6 +89,7 @@ function uiToggleAI(teamId) {
     updateDashboardUI(t);
     uiRefreshPreview(t);
     uiRefreshAIDebugPanel();
+    uiRenderTempScorePanel();
     showSMSAlert(`${teamId.toUpperCase()} ${t.aiEnabled ? '切換為 NPC AI' : '切換為玩家控制'}`, t.aiEnabled ? '#ffbb00' : '#00ff88');
     if (uiAreBothTeamsAI()) uiScheduleBothAITurn();
 }
@@ -87,6 +117,96 @@ function uiMaybeRunAIAndResolve(teamId) {
 
 let uiAIDebugVisible = true;
 let uiAIDebugExpandedTeam = null;
+const uiTempScoreStorageKey = 'airarena_temp_score_v1';
+let uiTempScore = {
+    heuristic: 0,
+    hybrid: 0,
+    logs: []
+};
+
+function uiLoadTempScore() {
+    try {
+        const raw = window.localStorage.getItem(uiTempScoreStorageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        uiTempScore.heuristic = Number(parsed.heuristic || 0);
+        uiTempScore.hybrid = Number(parsed.hybrid || 0);
+        uiTempScore.logs = Array.isArray(parsed.logs) ? parsed.logs.slice(0, 12) : [];
+    } catch (err) {
+        console.warn('[temp-score] load failed', err);
+    }
+}
+
+function uiSaveTempScore() {
+    try {
+        window.localStorage.setItem(uiTempScoreStorageKey, JSON.stringify(uiTempScore));
+    } catch (err) {
+        console.warn('[temp-score] save failed', err);
+    }
+}
+
+function uiActivePolicyMode() {
+    const currentTeam = uiCurrentTeam();
+    if (!currentTeam) return 'heuristic';
+    return (currentTeam.aiPolicyMode === 'hybrid') ? 'hybrid' : 'heuristic';
+}
+
+function uiRenderTempScorePanel() {
+    const heuristicEl = document.getElementById('temp-score-heuristic');
+    const hybridEl = document.getElementById('temp-score-hybrid');
+    const activeModeEl = document.getElementById('temp-score-active-mode');
+    const logEl = document.getElementById('temp-score-log');
+    if (!heuristicEl || !hybridEl || !activeModeEl || !logEl) return;
+
+    heuristicEl.innerText = String(uiTempScore.heuristic || 0);
+    hybridEl.innerText = String(uiTempScore.hybrid || 0);
+    const activeMode = uiActivePolicyMode();
+    activeModeEl.innerText = `目前模式: ${activeMode.toUpperCase()}`;
+
+    if (!uiTempScore.logs.length) {
+        logEl.innerHTML = '<div class="temp-score-log-entry">(尚無記錄)</div>';
+        return;
+    }
+    logEl.innerHTML = uiTempScore.logs.map((entry) => {
+        const delta = entry.delta > 0 ? `+${entry.delta}` : `${entry.delta}`;
+        return `<div class="temp-score-log-entry">T${entry.turn} ${entry.mode.toUpperCase()} ${delta} ${entry.note ? `| ${entry.note}` : ''}</div>`;
+    }).join('');
+}
+
+function uiPushTempScoreLog(mode, delta, note = '') {
+    uiTempScore.logs.unshift({
+        turn: Number(GameContext.state.currentTurn || 1),
+        mode,
+        delta,
+        note: String(note || '').trim().slice(0, 80)
+    });
+    uiTempScore.logs = uiTempScore.logs.slice(0, 12);
+}
+
+function uiAdjustTempScore(mode, delta, note = '') {
+    const normalizedMode = mode === 'hybrid' ? 'hybrid' : 'heuristic';
+    const step = Number(delta || 0);
+    if (!step) return;
+    uiTempScore[normalizedMode] = Number(uiTempScore[normalizedMode] || 0) + step;
+    uiPushTempScoreLog(normalizedMode, step, note);
+    uiSaveTempScore();
+    uiRenderTempScorePanel();
+}
+
+function uiResetTempScore() {
+    uiTempScore = { heuristic: 0, hybrid: 0, logs: [] };
+    uiSaveTempScore();
+    uiRenderTempScorePanel();
+}
+
+function uiFormatTuningMetaLine() {
+    const meta = (typeof window !== 'undefined' && window.AIR_ARENA_AI_TUNING_META) ? window.AIR_ARENA_AI_TUNING_META : null;
+    if (!meta) return 'TUNING default';
+    const sourceRaw = String(meta.source || 'unknown');
+    const sourceName = sourceRaw.split(/[\\/]/).pop();
+    const generated = meta.generatedAt ? String(meta.generatedAt).replace('T', ' ').replace('Z', ' UTC') : '-';
+    return `TUNING ${sourceName} @ ${generated}`;
+}
 
 function uiThreatLevelClass(level) {
     if (level === 'high') return 'ai-threat-high';
@@ -126,16 +246,20 @@ function uiFormatAIDebug(teamId) {
     const treeText = Array.isArray(dbg.tree) ? `- ${dbg.tree.join('\n- ')}` : '(none)';
     const threatLevelClass = uiThreatLevelClass(dbg.threatLevel || (dbg.missileThreat ? 'medium' : 'low'));
     const safety = dbg.safety || {};
+    const policy = dbg.policy || {};
     return `<div>${teamId.toUpperCase()} | ${t.aiStatusText || dbg.mode || 'NPC'}</div>` +
         `<div>DST ${dbg.distance}m  ANG ${dbg.angleDeg}°</div>` +
         `<div>CLS ${dbg.closure}  SEP ${dbg.predictedSeparation}m</div>` +
         `<div>HEAD ${dbg.headOn}  THR ${action.throttle || '-'}  ${(action.weapon || 'gun').toUpperCase()}</div>` +
+        `<div>SENSOR CONTACT ${dbg.contact ? 'YES' : 'NO'}  LIVE ${dbg.seenNow ? 'YES' : 'NO'}  MEM ${dbg.memoryTurnsLeft ?? 0}T  RADAR ${dbg.sensorRadar ? 'YES' : 'NO'}  VIS ${dbg.sensorVisual ? 'YES' : 'NO'}  LOS ${dbg.sensorLOS ? 'MASKED' : 'OPEN'}</div>` +
         `<div>LOCAL TARGET X ${dbg.targetLocalX ?? '-'}  Y ${dbg.targetLocalY ?? '-'}  Z ${dbg.targetLocalZ ?? '-'}</div>` +
         `<div>MSL-LOCK ${dbg.missileLock ? 'YES' : 'NO'}  RNG ${dbg.missileLockRange ?? '-'}m  ANG ${dbg.missileLockAngleDeg ?? '-'}°</div>` +
         `<div class="ai-threat-inline ${threatLevelClass}">MSL-THREAT ${(dbg.threatLevel || (dbg.missileThreat ? 'medium' : 'low')).toUpperCase()}  SCORE ${typeof dbg.threatScore === 'number' ? dbg.threatScore.toFixed(2) : '-'}  LOS ${dbg.losBlocked ? 'MASKED' : 'OPEN'}  EN-ASP ${dbg.enemyAspectDeg ?? '-'}°</div>` +
         `<div>COVER-DIST ${dbg.coverDistance ?? '-'}m  FWD ${dbg.coverForwardDistance ?? '-'}m  COLLISION-RISK ${(dbg.collisionRisk || 'low').toUpperCase()}  COVER-MODE ${(dbg.coverMode || 'clear').toUpperCase()}</div>` +
         `<div>MASK-SCORE ${dbg.maskScore ?? '-'}  MASK-DIST ${dbg.maskDistance ?? '-'}m  MASK-STATE ${(dbg.maskState || 'none').toUpperCase()}  PATH ${dbg.maskPathBlocked ? 'BLOCKED' : 'CLEAR'}  SAFE ${dbg.terrainSafeForMask ? 'YES' : 'NO'}</div>` +
         `<div>MASK-POINT ${dbg.maskPoint ? `(${dbg.maskPoint.x}, ${dbg.maskPoint.y}, ${dbg.maskPoint.z})` : '-'}</div>` +
+        `<div>${uiFormatTuningMetaLine()}</div>` +
+        `<div>POLICY ${(t.aiPolicyMode || 'heuristic').toUpperCase()}  PICK ${(policy.selectedState || dbg.mode || '-').toUpperCase()}  BASE ${(policy.baseState || '-').toUpperCase()}  SCORE ${policy.selectedScore ?? '-'}  OVERRIDE ${policy.overridden ? 'YES' : 'NO'}</div>` +
         `<div>SAFETY ${safety.overridden ? 'OVERRIDE' : 'OK'}  SEL ${(safety.selected || '-').toUpperCase()}  MINALT ${safety.minAlt ?? '-'}  AP ${safety.finalAP ?? '-'}  BLDG ${safety.buildingHit ? 'HIT' : 'CLEAR'}  FWDY ${safety.finalForwardY ?? '-'}  LOOP ${safety.climbLoopRisk ? 'YES' : 'NO'}</div>` +
         `<div>OVR ${(t.aiManualOverride || 'auto').toUpperCase()}  FLARE ${dbg.flareReserve ?? '-'}  CD ${dbg.flareCooldown ? 'WAIT' : 'READY'}  ACT-MSL ${dbg.actualMissileThreat ? 'YES' : 'NO'}</div>` +
         `<div>TREE:</div><div class="ai-tree">` + treeText + `</div>` +
@@ -160,7 +284,12 @@ function uiRefreshAIDebugPanel() {
     const title = document.getElementById('ai-debug-title');
     const content = document.getElementById('ai-debug-content');
     const overrideSelect = document.getElementById('ai-override-active');
-    if (!panel || !body || !btnToggle || !title || !content || !overrideSelect) return;
+    const policyModeSelect = document.getElementById('ai-policy-mode');
+    if (!panel || !body || !btnToggle || !title || !content || !overrideSelect || !policyModeSelect) return;
+    if (!CONFIG.debug) {
+        panel.style.display = 'none';
+        return;
+    }
 
     const teamId = uiAIDebugExpandedTeam;
     const team = teamId ? teams[teamId] : null;
@@ -174,6 +303,7 @@ function uiRefreshAIDebugPanel() {
     title.innerText = `${teamId.toUpperCase()} NPC 決策樹`;
     content.innerHTML = uiFormatAIDebug(teamId);
     overrideSelect.value = team.aiManualOverride || 'auto';
+    policyModeSelect.value = team.aiPolicyMode || 'heuristic';
     uiPositionAIDebugPanel(teamId);
 }
 function uiToggleAIDebugPanel() {
@@ -190,6 +320,17 @@ function uiApplyAIOverride(mode) {
         uiRunAI(teamId);
     }
 }
+function uiApplyAIPolicyMode(mode) {
+    if (!uiAIDebugExpandedTeam) return;
+    const teamId = uiAIDebugExpandedTeam;
+    GameContext.stateMachine.setAIPolicyMode(teamId, mode);
+    uiRefreshAIDebugPanel();
+    const t = teams[teamId];
+    if (t && t.aiEnabled && !t.ready) {
+        uiRunAI(teamId);
+    }
+    uiRenderTempScorePanel();
+}
 function uiToggleAIDebugForTeam(teamId) {
     const t = teams[teamId];
     if (!t || !t.aiEnabled) return;
@@ -202,6 +343,41 @@ function uiToggleAIDebugForTeam(teamId) {
     uiRefreshAIDebugPanel();
 }
 
+function uiArenaModeStatus(mode) {
+    const arenaMode = GameContext && GameContext.sanitizeArenaMode ? GameContext.sanitizeArenaMode(mode) : 'buildings';
+    if (arenaMode === 'blank') return '建築物: OFF / 碰撞: OFF / AI障礙: OFF';
+    if (arenaMode === 'visual-only') return '建築物: ON / 碰撞: OFF / AI障礙: OFF';
+    if (arenaMode === 'sparse-urban') return '建築物: 稀疏 / 碰撞: ON / AI障礙: ON';
+    if (arenaMode === 'medium-urban') return '建築物: 中等 / 碰撞: ON / AI障礙: ON';
+    if (arenaMode === 'dense-urban' || arenaMode === 'buildings') return '建築物: 密集 / 碰撞: ON / AI障礙: ON';
+    if (arenaMode === 'obstacle-stress') return '建築物: ON / 碰撞: ON / AI障礙: ON / 壓力測試';
+    return '建築物: ON / 碰撞: ON / AI障礙: ON';
+}
+
+function uiApplyDevPanelVisibility() {
+    const dev = !!(CONFIG && CONFIG.debug);
+    ['arena-mode-panel', 'temp-score-panel', 'ai-debug-panel'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = dev ? '' : 'none';
+    });
+}
+
+function uiRefreshArenaModePanel() {
+    const select = document.getElementById('arena-mode-select');
+    const status = document.getElementById('arena-mode-status');
+    if (!select || !status || !GameContext) return;
+    const mode = GameContext.getArenaMode ? GameContext.getArenaMode() : (GameContext.state && GameContext.state.arenaMode) || 'buildings';
+    select.value = mode;
+    status.textContent = uiArenaModeStatus(mode);
+}
+
+function uiApplyArenaMode(mode) {
+    if (!GameContext || !GameContext.setArenaMode) return;
+    const applied = GameContext.setArenaMode(mode);
+    uiRefreshArenaModePanel();
+    if (CONFIG.debug) console.log(`[UI] 場地模式切換: ${applied}`);
+}
+
 let isDraggingJoystick = false;
 let isDraggingRollRing = false;
 let initialMouseAngle = 0; 
@@ -209,7 +385,8 @@ let initialRingRoll = 0;
 window.lastRenderedTeamId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-    console.log("✈️ UI Manager initialized.");
+    uiApplyDevPanelVisibility();
+    if (CONFIG.debug) console.log("✈️ UI Manager initialized.");
 
     let btnRed = document.getElementById('btn-sel-red');
     let btnBlue = document.getElementById('btn-sel-blue');
@@ -220,12 +397,14 @@ document.addEventListener("DOMContentLoaded", () => {
             btnRed.style.border = '2px solid #fff'; btnRed.style.color = '#fff'; btnRed.style.background = '#ff0055'; btnRed.style.boxShadow = '0 0 10px rgba(255,0,85,0.5)';
             btnBlue.style.border = '2px solid #444'; btnBlue.style.color = '#00bcd4'; btnBlue.style.background = '#111'; btnBlue.style.boxShadow = 'none';
             uiRefreshTeamModeButtons();
+            uiRenderTempScorePanel();
         });
         btnBlue.addEventListener('click', () => {
             if(typeof selectTeam === 'function') selectTeam('blue');
             btnBlue.style.border = '2px solid #fff'; btnBlue.style.color = '#fff'; btnBlue.style.background = '#00bcd4'; btnBlue.style.boxShadow = '0 0 10px rgba(0,188,212,0.5)';
             btnRed.style.border = '2px solid #444'; btnRed.style.color = '#ff0055'; btnRed.style.background = '#111'; btnRed.style.boxShadow = 'none';
             uiRefreshTeamModeButtons();
+            uiRenderTempScorePanel();
         });
         btnRed.addEventListener('contextmenu', (e) => { e.preventDefault(); uiToggleAI('red'); });
         btnBlue.addEventListener('contextmenu', (e) => { e.preventDefault(); uiToggleAI('blue'); });
@@ -238,6 +417,38 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btnToggleAIDebug) btnToggleAIDebug.addEventListener('click', uiToggleAIDebugPanel);
     const overrideActive = document.getElementById('ai-override-active');
     if (overrideActive) overrideActive.addEventListener('change', (e) => uiApplyAIOverride(e.target.value));
+    const policyModeActive = document.getElementById('ai-policy-mode');
+    if (policyModeActive) policyModeActive.addEventListener('change', (e) => uiApplyAIPolicyMode(e.target.value));
+    const arenaModeSelect = document.getElementById('arena-mode-select');
+    if (arenaModeSelect) arenaModeSelect.addEventListener('change', (e) => uiApplyArenaMode(e.target.value));
+    uiRefreshArenaModePanel();
+    uiLoadTempScore();
+    document.querySelectorAll('.temp-score-btn[data-score-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-score-mode') || 'heuristic';
+            const delta = Number(btn.getAttribute('data-score-delta') || 0);
+            uiAdjustTempScore(mode, delta, 'manual');
+        });
+    });
+    const btnScoreActivePlus = document.getElementById('btn-temp-score-active-plus');
+    if (btnScoreActivePlus) btnScoreActivePlus.addEventListener('click', () => uiAdjustTempScore(uiActivePolicyMode(), 1, 'active-mode'));
+    const btnScoreActiveMinus = document.getElementById('btn-temp-score-active-minus');
+    if (btnScoreActiveMinus) btnScoreActiveMinus.addEventListener('click', () => uiAdjustTempScore(uiActivePolicyMode(), -1, 'active-mode'));
+    const btnScoreReset = document.getElementById('btn-temp-score-reset');
+    if (btnScoreReset) btnScoreReset.addEventListener('click', () => uiResetTempScore());
+    const btnScoreNote = document.getElementById('btn-temp-score-note');
+    const scoreNoteInput = document.getElementById('temp-score-note');
+    if (btnScoreNote && scoreNoteInput) {
+        btnScoreNote.addEventListener('click', () => {
+            const note = String(scoreNoteInput.value || '').trim();
+            if (!note) return;
+            uiPushTempScoreLog(uiActivePolicyMode(), 0, note);
+            uiSaveTempScore();
+            uiRenderTempScorePanel();
+            scoreNoteInput.value = '';
+        });
+    }
+    uiRenderTempScorePanel();
     window.addEventListener('resize', () => uiRefreshAIDebugPanel());
     uiRefreshAIDebugPanel();
 
@@ -666,7 +877,6 @@ window.addEventListener('EnginePhaseChanged', (e) => {
     let dashboard = document.getElementById('ui-dashboard');
     let repStatus = document.getElementById('replay-status');
     let repSlider = document.getElementById('replay-slider');
-    let phaseBanner = document.getElementById('phase-banner');
 
     switch(data.phase) {
         case 'calculating':
@@ -690,11 +900,7 @@ window.addEventListener('EnginePhaseChanged', (e) => {
             if(lockScreen) lockScreen.style.display = 'none';
             if(dashboard) { dashboard.style.pointerEvents = 'auto'; dashboard.style.opacity = '1.0'; }
             if(repStatus) { repStatus.innerText = "狀態: 戰術規劃中"; repStatus.style.color = "#aaa"; }
-            if(phaseBanner) { 
-                phaseBanner.innerHTML = `ROUND ${data.turn}<br><span style="font-size: 20px; color: #eee; letter-spacing: 4px; text-shadow: 2px 2px 4px #000;">戰術規劃階段</span>`; 
-                phaseBanner.style.opacity = '1'; 
-                setTimeout(() => { phaseBanner.style.opacity = '0'; }, 2200); 
-            }
+            uiShowPhaseBanner(`ROUND ${data.turn}<br><span style="font-size: 20px; color: #eee; letter-spacing: 4px; text-shadow: 2px 2px 4px #000;">戰術規劃階段</span>`);
             if (uiAreBothTeamsAI()) {
                 uiScheduleBothAITurn();
             } else {
@@ -704,16 +910,16 @@ window.addEventListener('EnginePhaseChanged', (e) => {
         case 'game_over':
             uiClearAutoAIBattleTimer();
             if(lockScreen) lockScreen.style.display = 'none';
+            if(dashboard) { dashboard.style.pointerEvents = 'auto'; dashboard.style.opacity = '1.0'; }
+            if(repStatus) { repStatus.innerText = `狀態: 戰鬥結束 - ${data.winner || ''}`; repStatus.style.color = "#ffeb3b"; }
             if(repSlider) {
                 repSlider.min = 1;
                 repSlider.max = (typeof battleLog !== 'undefined' ? (battleLog.length + 0.99) : 1.99);
                 repSlider.step = 0.01;
                 repSlider.disabled = false;
             }
-            if(phaseBanner) { 
-                phaseBanner.innerHTML = `<span style="font-size: 40px; color: #ffeb3b; text-shadow: 2px 2px 10px #ff0000;">ENGAGEMENT OVER</span><br><span style="font-size: 24px; color: #fff;">${data.winner}</span>`; 
-                phaseBanner.style.opacity = '1'; 
-            }
+            uiShowPhaseBanner(`<span style="font-size: 40px; color: #ffeb3b; text-shadow: 2px 2px 10px #ff0000;">ENGAGEMENT OVER</span><br><span style="font-size: 24px; color: #fff;">${data.winner || 'RESULT UNKNOWN'}</span>`, true);
+            showSMSAlert(`戰鬥結束：${data.winner || 'RESULT UNKNOWN'}`, '#ffeb3b');
             break;
     }
     uiRefreshAIDebugPanel();

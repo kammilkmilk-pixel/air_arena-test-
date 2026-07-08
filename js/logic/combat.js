@@ -250,7 +250,7 @@ function resolveMissilesForStep(step, ratio, ctx) {
             if (isMissileCrashedIntoBuilding) {
                 stepRes.exploded = true;
                 activeM.ap = 0; 
-                console.log(`🚀💥 [武器事故] 飛彈在攔截途中撞擊城市建築物，發生劇烈殉爆！`);
+                if (CONFIG.debug) console.log(`🚀💥 [武器事故] 飛彈在攔截途中撞擊城市建築物，發生劇烈殉爆！`);
             }
 
             ctx.log[`${id}MslTracks`][activeM.pylonId].push({ pos: activeM.pos.clone(), quat: activeM.quat.clone() });
@@ -265,8 +265,14 @@ function resolveMissilesForStep(step, ratio, ctx) {
                 ctx.log.vfxTriggers.push({ type: 'explosion', step: step, pos: activeM.pos.clone(), rot: Math.random() * Math.PI * 2, scale: 1.2 });
                 ctx.log.vfxTriggers.push({ type: 'flash', step: step, pos: activeM.pos.clone(), rot: Math.random() * Math.PI * 2, scale: 1.5 });
 
-                if (!isMissileCrashedIntoBuilding && activeM.pos.distanceTo(targetPos) <= ((CONFIG.weapons['fox2'] && CONFIG.weapons['fox2'].fuseRange) ? CONFIG.weapons['fox2'].fuseRange : 3.5) + 1.5) { 
-                    ctx.hp[enemy.id] -= MISSILE_DAMAGE; ctx.log[enemy.id].damageTaken += MISSILE_DAMAGE;
+                const fox2 = CONFIG.weapons['fox2'] || {};
+                const fuseRange = fox2.fuseRange ? fox2.fuseRange : 3.5;
+                const frontFuseMult = stepRes.frontAspect ? (fox2.frontAspectFuseRangeMult || 0.45) : 1;
+                const frontDamageMult = stepRes.frontAspect ? (fox2.frontAspectDamageMult || 0.45) : 1;
+                const effectiveFuseRange = (fuseRange * frontFuseMult) + (stepRes.frontAspect ? 0.4 : 1.5);
+                if (!isMissileCrashedIntoBuilding && activeM.pos.distanceTo(targetPos) <= effectiveFuseRange) { 
+                    const damage = MISSILE_DAMAGE * frontDamageMult;
+                    ctx.hp[enemy.id] -= damage; ctx.log[enemy.id].damageTaken += damage;
                 }
             }
         });
@@ -318,7 +324,7 @@ function resolveDamageAndDeathForStep(step, ratio, ctx) {
             ctx.log.vfxTriggers.push({ type: 'explosion', step: step, pos: currentPos.clone(), scale: 2.3, rot: Math.random()*Math.PI*2 });
             ctx.log.vfxTriggers.push({ type: 'spark_explosion', step: step, pos: currentPos.clone(), velocities: genSparks(60, 0.7), wind: new THREE.Vector3(0,0,0) });
             ctx.log.vfxTriggers.push({ type: 'flash', step: step, pos: currentPos.clone(), rot: Math.random()*Math.PI*2, scale: 1.5 });
-            console.log(`💥 [撞擊事故] ${id.toUpperCase()} 戰機規避失敗，直接撞毀於 ${collisionType === 'building' ? '城市建築' : '地面'}！`);
+            if (CONFIG.debug) console.log(`💥 [撞擊事故] ${id.toUpperCase()} 戰機規避失敗，直接撞毀於 ${collisionType === 'building' ? '城市建築' : '地面'}！`);
         }
 
         if (ctx.death[id] === step || (ctx.death[id] !== -1 && step === ctx.death[id])) {
@@ -386,6 +392,16 @@ function executeTurnSimultaneously() {
         resolveDamageAndDeathForStep(step, ratio, ctx);
     }
 
+    ctx.log.destroyed = {
+        red: ctx.death.red !== -1 || ctx.hp.red <= 0,
+        blue: ctx.death.blue !== -1 || ctx.hp.blue <= 0
+    };
+    if (ctx.log.destroyed.red || ctx.log.destroyed.blue) {
+        ctx.log.winner = "DRAW (雙方同歸於盡)";
+        if (ctx.log.destroyed.red && !ctx.log.destroyed.blue) ctx.log.winner = "BLUE TEAM 勝利";
+        if (!ctx.log.destroyed.red && ctx.log.destroyed.blue) ctx.log.winner = "RED TEAM 勝利";
+    }
+
     ['red', 'blue'].forEach(id => { 
         let t = teams[id]; // ✅ 加上這行，徹底修復 t 未定義造成的執行崩潰
         GameContext.stateMachine.pruneActiveMissiles(id);
@@ -417,10 +433,14 @@ function finishTurnSimultaneously() {
         GameContext.stateMachine.setGlobalFlares(finalFlares.filter(f => f.age < 2 && f.teamId).map(f => ({ pos: f.pos.clone(), vel: f.vel ? f.vel.clone() : new THREE.Vector3(0,-0.0005,0), age: f.age + 1, teamId: f.teamId })));
 
         ['red', 'blue'].forEach(id => {
-            let t = teams[id]; if(t.isDestroyed) return;
-            if (lastLog[id] && lastLog[id].damageTaken > 0) GameContext.stateMachine.applyDamage(id, lastLog[id].damageTaken);
+            let t = teams[id];
+            if (!t) return;
+            const destroyedByLog = !!(lastLog && lastLog.destroyed && lastLog.destroyed[id]);
+            if (!t.isDestroyed && lastLog[id] && lastLog[id].damageTaken > 0) GameContext.stateMachine.applyDamage(id, lastLog[id].damageTaken);
+            if (!t.isDestroyed && destroyedByLog) GameContext.stateMachine.applyDamage(id, Math.max(100, t.hp || 100));
             
-            if (t.isDestroyed) {
+            if (t.isDestroyed || destroyedByLog) {
+                t.isDestroyed = true;
                 if (trajectoryMeshes[id]) { scene.remove(trajectoryMeshes[id]); trajectoryMeshes[id] = null; }
                 GameContext.stateMachine.markDestroyedFlightState(id);
                 return; 
@@ -459,9 +479,12 @@ function finishTurnSimultaneously() {
     } catch (error) { console.error("回合結算錯誤：", error); }
 
     if (teams.red.isDestroyed || teams.blue.isDestroyed) {
-        let winner = "DRAW (雙方同歸於盡)";
+        let lastLog = battleLog[battleLog.length-1];
+        let winner = (lastLog && lastLog.winner) ? lastLog.winner : "DRAW (雙方同歸於盡)";
         if (teams.red.isDestroyed && !teams.blue.isDestroyed) winner = "BLUE TEAM 勝利";
         if (!teams.red.isDestroyed && teams.blue.isDestroyed) winner = "RED TEAM 勝利";
+        if (teams.red.isDestroyed) GameContext.stateMachine.markDestroyedFlightState('red');
+        if (teams.blue.isDestroyed) GameContext.stateMachine.markDestroyedFlightState('blue');
         window.dispatchEvent(new CustomEvent('EnginePhaseChanged', { detail: { phase: 'game_over', winner: winner } }));
         return; 
     }

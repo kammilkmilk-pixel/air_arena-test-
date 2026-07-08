@@ -14,13 +14,16 @@
 - **Phase 1**：建立 `GameContext`，集中 state / services / three / stateMachine。
 - **Phase 2**：核心狀態寫入改由 `GameContext.stateMachine` 承接，UI 與回合流程不再直接寫主要戰術狀態。
 - **Phase 3**：開始拆分 `TeamState / TeamView`，Three.js 視覺物件逐步移入 `GameContext.view`。
-- **AI MVP**：新增 `js/ai/pilot-ai.js`，RED/BLUE 按鈕可右鍵或雙擊切換 `[PLAYER] / [AI]`，AI 隊伍的下方按鈕會顯示 NPC 行為狀態。
+- **AI MVP**：新增 `js/ai/pilot-ai.js`，RED/BLUE 按鈕可右鍵或雙擊切換 `[PLAYER] / [AI]`。AI 含 FSM、城市避障、高度帶、地面恢復與 hybrid 策略模式。
+- **AI 回歸測試**：`npm run test:ai` 執行五關課程（A–E）安全/壓力閘門，改 AI 後應先跑此指令。
+- **調參共用預設**：`js/ai/pilot-tuning-defaults.js` 為 browser + Node 共用來源；本地覆寫請複製 `pilot-tuning.local.example.js` → `pilot-tuning.local.js`（已 gitignore）。
 
 目前仍保留的技術債：
 
 - `pathPoints`、`pathQuats`、`flightCurve`、`activeMissiles` 仍在 team 物件中，屬於模擬/回合 runtime 資料。
 - `render.js`、`combat.js` 還有部分舊式相容 accessor，例如 `team.wrapper`、`pylons[].mesh`。
-- AI 目前是 MVP FSM，包含 `recover`、`cooldown`、`intercept`、`gunAttack`、`missilePrep`、`missileAttack`；後續仍需調參與加入更完整的避障/規避。
+- Node 端 regression surrogate 與 in-game FSM 仍有行為漂移（例如 ground-recovery lock）；回歸 PASS 後仍需抽樣 in-game 驗證。
+- 交戰效率（長回合、擊殺窗口）尚未調優，目前以安全與穩定為主。
 
 ## 專案結構
 
@@ -37,7 +40,16 @@ Air-Arena-v2.2-Stable/
 │   │   ├── fallbacks.js    # 資源缺失時的程序化替代
 │   │   └── globals.js      # 全域狀態與 StateMachine
 │   ├── logic/              # 物理、武器、交戰管線
+│   ├── ai/
+│   │   ├── pilot-ai.js              # In-game NPC FSM
+│   │   ├── pilot-tuning-defaults.js # 共用調參預設
+│   │   └── pilot-tuning.local.example.js
 │   └── view/               # 3D 渲染、HUD、MFD UI
+├── tools/
+│   ├── ai-regression.js    # 課程回歸 runner
+│   ├── ai-autotune.js      # surrogate 自動調參
+│   ├── curriculum/ai-curriculum.json
+│   └── reports/            # 僅保留 *smoke.json fixture
 ├── assets/
 │   ├── manifest.json       # 所需資源清單
 │   ├── models/             # .glb 戰機與城市（可選，有 fallback）
@@ -56,7 +68,133 @@ npm start
 
 瀏覽器開啟 `http://localhost:8080/index.html`（**不可**直接雙擊 HTML，需本地伺服器載入 GLB/JSON）。
 
+開發/調參面板（場地模式、AI debug、臨時評分）預設隱藏；加上 `?dev=1` 顯示，例如 `http://localhost:8080/index.html?dev=1`。
+
 若未安裝 Node.js，也可使用：`npx serve -l 8080 .`
+
+## AI 課程回歸測試
+
+改動 `pilot-ai.js` 或調參後，先跑：
+
+```bash
+npm run test:ai
+```
+
+五關課程（`tools/curriculum/ai-curriculum.json`）：
+
+| Stage | 重點 |
+|-------|------|
+| A-open-sky | 空域飛控、失速恢復 |
+| B-light-urban | 稀疏建築 |
+| C-medium-urban | 走廊/中等密度 |
+| D-full-map | 完整地圖（CONFIG 建築布局） |
+| E-ground-recovery | 低空/地面恢復 |
+
+報告輸出至 `tools/reports/regression-<timestamp>.json`（已 gitignore）。CI/煙測 fixture 見 `tools/reports/regression-smoke.json`。
+
+## AI 自動調參原型
+
+已新增 `tools/ai-autotune.js`，可先用高速 surrogate 模型篩選參數組，再回到遊戲內驗證。
+
+```bash
+npm run autotune
+```
+
+可覆寫參數：
+
+```bash
+node tools/ai-autotune.js --iterations 200 --episodes 80 --turns 90 --seed 42 --out tools/reports/my-report.json
+```
+
+輸出內容：
+
+- `baseline`: 基準參數成績
+- `best`: 最佳參數組
+- `top`: 前 10 名排行榜（含 `deltaScore` / `deltaWinRate` / `deltaCrashRate`）
+
+> 這是快速近似模型，建議將前幾名參數帶回實機回合做 A/B 驗證。
+
+### 合併多份報告（找穩定參數）
+
+當你跑了多次不同 seed，可用合併工具自動找「重複出現的穩定候選」與共識參數：
+
+```bash
+npm run autotune:merge
+```
+
+預設會讀取 `tools/reports` 內的 `autotune-*.json`，輸出 `merged-*.json`。
+
+你也可以指定檔案：
+
+```bash
+node tools/ai-autotune-merge.js --inputs tools/reports/run-42.json,tools/reports/run-43.json,tools/reports/run-44.json --top 3 --stableN 3 --out tools/reports/merged-42-44.json
+```
+
+重點欄位：
+
+- `stableCandidates`: 參數組在多份報告的出現次數與平均表現
+- `selectedStableTop`: 取前 N 個穩定候選
+- `consensusParams`: 建議先拿去實機 A/B 的共識參數
+
+### 一鍵套用調參結果
+
+把報告中的參數直接寫入 `js/ai/pilot-tuning.local.js`（若不存在會新建；範本見 `pilot-tuning.local.example.js`）：
+
+```bash
+npm run autotune:apply
+```
+
+預設來源：
+
+- 若報告有 `consensusParams`，優先使用
+- 否則使用 `best.params`
+
+手動指定：
+
+```bash
+node tools/ai-apply-tuning.js --report tools/reports/merged-42-44.json --source consensus
+node tools/ai-apply-tuning.js --report tools/reports/run-42.json --source best
+```
+
+套用後重新整理遊戲頁面，`pilot-ai.js` 會自動讀取 `AIR_ARENA_AI_TUNING`。
+
+### 一鍵完整流程（測試→合併→套用）
+
+```bash
+npm run autotune:pipeline
+```
+
+這會依序執行：
+
+1. `autotune` 產生候選報告  
+2. `autotune:merge` 找穩定候選與共識參數  
+3. `autotune:apply` 把參數寫入 `js/ai/pilot-tuning.local.js`
+
+套用後可在 `?dev=1` 的 AI debug 面板看到目前 `TUNING` 來源檔名與生成時間。
+
+### AI 課程式測試關卡
+
+規格檔：`tools/curriculum/ai-curriculum.json`（五關 A–E，含 ground-recovery）。
+
+建議每次只調一組變量（例如失速恢復、flare 邏輯、武器窗口），依 `pass_gates` 判斷是否升級關卡。自動化執行見上方 `npm run test:ai`。
+
+### 本地調參 Dashboard（MVP）
+
+啟動：
+
+```bash
+npm run tuning:dashboard
+```
+
+開啟：
+
+- [http://localhost:8765](http://localhost:8765)
+
+功能：
+
+- 讀取/編輯/儲存 `pilot-tuning.local.js`
+- 一鍵執行 `autotune:pipeline`，即時查看日誌
+- 查看 curriculum 設定與最新報告摘要
 
 ## 資源缺失行為
 

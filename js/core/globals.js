@@ -46,8 +46,8 @@ state.initialPositions = {
 };
 
 state.teams = {
-    red: { id: 'red', type: 'mig21', colorMain: '#ff0055', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] },
-    blue: { id: 'blue', type: 'mig21', colorMain: '#00bcd4', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] }
+    red: { id: 'red', type: 'mig21', colorMain: '#ff0055', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiPolicyMode: 'heuristic', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] },
+    blue: { id: 'blue', type: 'mig21', colorMain: '#00bcd4', wrapper: null, hp: MAX_HP, isDestroyed: false, ap: 120, speed: 120, heat: 0, flameout: false, throttle: 4, chain: [], stalled: false, gLimiterOn: true, weapon: 'gun', wpnQueued: false, flareAmmo: CONFIG.weapons['flare'].maxAmmo, flaresArmed: false, ready: false, aiEnabled: false, aiState: 'player', aiStatusText: 'PLAYER CONTROL', aiLastAction: null, aiManualOverride: 'auto', aiPolicyMode: 'heuristic', aiThreatLog: [], aiThreatLastTurn: -1, aiThreatActive: false, aiLastFlareTurn: -99, pendingPitch: 0, pendingYaw: 0, pendingRoll: 0, pathPoints: [], pathQuats: [], flightCurve: null, pylons: null, activeMissiles: [] }
 };
 
 state.activeTeamId = 'red';
@@ -169,7 +169,7 @@ GameContext.stateMachine = {
         if (t.hp <= 0) {
             t.hp = 0;
             t.isDestroyed = true;
-            console.log(`💀 [系統結算] ${teamId.toUpperCase()} 小隊戰機已墜毀！`);
+            if (CONFIG.debug) console.log(`💀 [系統結算] ${teamId.toUpperCase()} 小隊戰機已墜毀！`);
         }
         return t.isDestroyed;
     },
@@ -186,7 +186,7 @@ GameContext.stateMachine = {
             t.heat = Math.max(0, (t.heat || 0) - 15);
             if (t.heat < 40) {
                 t.flameout = false;
-                console.log(`❄️ [系統提示] ${teamId.toUpperCase()} 引擎冷卻完成，重新點火！`);
+                if (CONFIG.debug) console.log(`❄️ [系統提示] ${teamId.toUpperCase()} 引擎冷卻完成，重新點火！`);
             }
         } else if (delta !== undefined) {
             t.heat = Math.max(0, Math.min(maxH, (t.heat || 0) + delta));
@@ -200,7 +200,7 @@ GameContext.stateMachine = {
             if (t.heat >= maxH) {
                 t.flameout = true;
                 t.throttle = 2;
-                console.log(`🔥 [警報] ${teamId.toUpperCase()} 引擎過熱 (FLAMEOUT)！強制關機保護！`);
+                if (CONFIG.debug) console.log(`🔥 [警報] ${teamId.toUpperCase()} 引擎過熱 (FLAMEOUT)！強制關機保護！`);
             }
         }
     },
@@ -221,7 +221,7 @@ GameContext.stateMachine = {
         if (t.wrapper) {
             t.stalled = (t.ap < stallAP || t.wrapper.position.y < minH);
             if (t.stalled) {
-                console.log(`⚠ [警報] ${teamId.toUpperCase()} 戰機空速不足 (${t.ap}m/s)，進入氣動失速！`);
+                if (CONFIG.debug) console.log(`⚠ [警報] ${teamId.toUpperCase()} 戰機空速不足 (${t.ap}m/s)，進入氣動失速！`);
             }
         }
     },
@@ -243,6 +243,7 @@ GameContext.stateMachine = {
         t.aiStatusText = t.aiEnabled ? 'NPC: 待機中' : 'PLAYER CONTROL';
         t.aiLastAction = null;
         t.aiManualOverride = t.aiManualOverride || 'auto';
+        t.aiPolicyMode = ['heuristic', 'hybrid'].includes(t.aiPolicyMode) ? t.aiPolicyMode : 'heuristic';
         t.aiThreatActive = false;
         t.aiLastFlareTurn = t.aiLastFlareTurn ?? -99;
         if (t.aiEnabled) {
@@ -273,6 +274,14 @@ GameContext.stateMachine = {
         if (!t) return false;
         const normalized = ['auto', 'evade', 'gun', 'missile'].includes(mode) ? mode : 'auto';
         t.aiManualOverride = normalized;
+        return true;
+    },
+
+    setAIPolicyMode(teamId, mode) {
+        const t = this.getTeamOrNull(teamId);
+        if (!t) return false;
+        const normalized = ['heuristic', 'hybrid'].includes(mode) ? mode : 'heuristic';
+        t.aiPolicyMode = normalized;
         return true;
     },
 

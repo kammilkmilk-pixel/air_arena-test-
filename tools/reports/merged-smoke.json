@@ -1,0 +1,264 @@
+{
+  "generatedAt": "2026-07-06T14:42:53.241Z",
+  "sourceReports": [
+    {
+      "path": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+      "generatedAt": "2026-07-06T03:49:49.660Z"
+    }
+  ],
+  "settings": {
+    "topPerReport": 3,
+    "stableN": 2
+  },
+  "stableCandidates": [
+    {
+      "params": {
+        "energyCriticalAp": 47,
+        "lowAp": 75,
+        "stallPitchThreshold": 0.19074214959517122,
+        "minRecoverAlt": 26,
+        "stallRecoverBonus": 9.760636354098096,
+        "climbPenalty": 9.312943370779976,
+        "gunRange": 44,
+        "gunAngle": 29,
+        "missileMinRange": 41,
+        "missileMaxRange": 84,
+        "missileAngle": 21,
+        "interceptTurnGain": 0.2113962028268725,
+        "recoverPitchBias": -0.23240528266411273,
+        "hybridAggression": 0.26210566856898365,
+        "_basedOn": {
+          "energyCriticalAp": 54,
+          "lowAp": 68,
+          "stallPitchThreshold": 0.16,
+          "minRecoverAlt": 20,
+          "stallRecoverBonus": 7.5,
+          "climbPenalty": 6.2,
+          "gunRange": 42,
+          "gunAngle": 22,
+          "missileMinRange": 34,
+          "missileMaxRange": 100,
+          "missileAngle": 27,
+          "interceptTurnGain": 0.22,
+          "recoverPitchBias": -0.2,
+          "hybridAggression": 0.55
+        }
+      },
+      "appearances": 1,
+      "avgHybridScore": 83.75,
+      "avgHeuristicScore": 66,
+      "avgDeltaScore": 17.75,
+      "avgDeltaWinRate": 0.125,
+      "avgDeltaCrashRate": 0,
+      "details": [
+        {
+          "source": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "params": {
+        "energyCriticalAp": 47,
+        "lowAp": 72,
+        "stallPitchThreshold": 0.15379386103712023,
+        "minRecoverAlt": 21,
+        "stallRecoverBonus": 8.280638397438452,
+        "climbPenalty": 9.204216438927688,
+        "gunRange": 45,
+        "gunAngle": 26,
+        "missileMinRange": 31,
+        "missileMaxRange": 98,
+        "missileAngle": 21,
+        "interceptTurnGain": 0.16665865202434363,
+        "recoverPitchBias": -0.08608953954186288,
+        "hybridAggression": 0.4434561775997281,
+        "_basedOn": {
+          "energyCriticalAp": 54,
+          "lowAp": 68,
+          "stallPitchThreshold": 0.16,
+          "minRecoverAlt": 20,
+          "stallRecoverBonus": 7.5,
+          "climbPenalty": 6.2,
+          "gunRange": 42,
+          "gunAngle": 22,
+          "missileMinRange": 34,
+          "missileMaxRange": 100,
+          "missileAngle": 27,
+          "interceptTurnGain": 0.22,
+          "recoverPitchBias": -0.2,
+          "hybridAggression": 0.55
+        }
+      },
+      "appearances": 1,
+      "avgHybridScore": 82.875,
+      "avgHeuristicScore": 66,
+      "avgDeltaScore": 16.875,
+      "avgDeltaWinRate": 0.125,
+      "avgDeltaCrashRate": 0,
+      "details": [
+        {
+          "source": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+          "rank": 2
+        }
+      ]
+    },
+    {
+      "params": {
+        "energyCriticalAp": 46,
+        "lowAp": 61,
+        "stallPitchThreshold": 0.275381526555866,
+        "minRecoverAlt": 27,
+        "stallRecoverBonus": 8.650116879725829,
+        "climbPenalty": 6.23036928428337,
+        "gunRange": 41,
+        "gunAngle": 19,
+        "missileMinRange": 35,
+        "missileMaxRange": 114,
+        "missileAngle": 23,
+        "interceptTurnGain": 0.1711896727886051,
+        "recoverPitchBias": -0.13077303403057158,
+        "hybridAggression": 0.5610415274277329,
+        "_basedOn": {
+          "energyCriticalAp": 54,
+          "lowAp": 68,
+          "stallPitchThreshold": 0.16,
+          "minRecoverAlt": 20,
+          "stallRecoverBonus": 7.5,
+          "climbPenalty": 6.2,
+          "gunRange": 42,
+          "gunAngle": 22,
+          "missileMinRange": 34,
+          "missileMaxRange": 100,
+          "missileAngle": 27,
+          "interceptTurnGain": 0.22,
+          "recoverPitchBias": -0.2,
+          "hybridAggression": 0.55
+        }
+      },
+      "appearances": 1,
+      "avgHybridScore": 81.25,
+      "avgHeuristicScore": 85.5,
+      "avgDeltaScore": -4.25,
+      "avgDeltaWinRate": 0,
+      "avgDeltaCrashRate": 0,
+      "details": [
+        {
+          "source": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+          "rank": 3
+        }
+      ]
+    }
+  ],
+  "selectedStableTop": [
+    {
+      "params": {
+        "energyCriticalAp": 47,
+        "lowAp": 75,
+        "stallPitchThreshold": 0.19074214959517122,
+        "minRecoverAlt": 26,
+        "stallRecoverBonus": 9.760636354098096,
+        "climbPenalty": 9.312943370779976,
+        "gunRange": 44,
+        "gunAngle": 29,
+        "missileMinRange": 41,
+        "missileMaxRange": 84,
+        "missileAngle": 21,
+        "interceptTurnGain": 0.2113962028268725,
+        "recoverPitchBias": -0.23240528266411273,
+        "hybridAggression": 0.26210566856898365,
+        "_basedOn": {
+          "energyCriticalAp": 54,
+          "lowAp": 68,
+          "stallPitchThreshold": 0.16,
+          "minRecoverAlt": 20,
+          "stallRecoverBonus": 7.5,
+          "climbPenalty": 6.2,
+          "gunRange": 42,
+          "gunAngle": 22,
+          "missileMinRange": 34,
+          "missileMaxRange": 100,
+          "missileAngle": 27,
+          "interceptTurnGain": 0.22,
+          "recoverPitchBias": -0.2,
+          "hybridAggression": 0.55
+        }
+      },
+      "appearances": 1,
+      "avgHybridScore": 83.75,
+      "avgHeuristicScore": 66,
+      "avgDeltaScore": 17.75,
+      "avgDeltaWinRate": 0.125,
+      "avgDeltaCrashRate": 0,
+      "details": [
+        {
+          "source": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+          "rank": 1
+        }
+      ]
+    },
+    {
+      "params": {
+        "energyCriticalAp": 47,
+        "lowAp": 72,
+        "stallPitchThreshold": 0.15379386103712023,
+        "minRecoverAlt": 21,
+        "stallRecoverBonus": 8.280638397438452,
+        "climbPenalty": 9.204216438927688,
+        "gunRange": 45,
+        "gunAngle": 26,
+        "missileMinRange": 31,
+        "missileMaxRange": 98,
+        "missileAngle": 21,
+        "interceptTurnGain": 0.16665865202434363,
+        "recoverPitchBias": -0.08608953954186288,
+        "hybridAggression": 0.4434561775997281,
+        "_basedOn": {
+          "energyCriticalAp": 54,
+          "lowAp": 68,
+          "stallPitchThreshold": 0.16,
+          "minRecoverAlt": 20,
+          "stallRecoverBonus": 7.5,
+          "climbPenalty": 6.2,
+          "gunRange": 42,
+          "gunAngle": 22,
+          "missileMinRange": 34,
+          "missileMaxRange": 100,
+          "missileAngle": 27,
+          "interceptTurnGain": 0.22,
+          "recoverPitchBias": -0.2,
+          "hybridAggression": 0.55
+        }
+      },
+      "appearances": 1,
+      "avgHybridScore": 82.875,
+      "avgHeuristicScore": 66,
+      "avgDeltaScore": 16.875,
+      "avgDeltaWinRate": 0.125,
+      "avgDeltaCrashRate": 0,
+      "details": [
+        {
+          "source": "C:\\Users\\owner\\Desktop\\airarena-main\\airarAir-Arena-v2.2-Stable\\tools\\reports\\smoke.json",
+          "rank": 2
+        }
+      ]
+    }
+  ],
+  "consensusParams": {
+    "energyCriticalAp": 47,
+    "lowAp": 73.5,
+    "stallPitchThreshold": 0.172268,
+    "minRecoverAlt": 23.5,
+    "stallRecoverBonus": 9.020637,
+    "climbPenalty": 9.25858,
+    "gunRange": 44.5,
+    "gunAngle": 27.5,
+    "missileMinRange": 36,
+    "missileMaxRange": 91,
+    "missileAngle": 21,
+    "interceptTurnGain": 0.189027,
+    "recoverPitchBias": -0.159247,
+    "hybridAggression": 0.352781
+  },
+  "usageHint": "Apply consensusParams as a candidate, then verify in-game with A/B runs."
+}

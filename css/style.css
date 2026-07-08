@@ -261,6 +261,49 @@ body { margin: 0; padding: 0; overflow: hidden; background-color: #0c0c0c; font-
     align-items: flex-end;
 }
 
+.arena-mode-panel {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(380px, 86vw);
+    background: rgba(10, 14, 20, 0.9);
+    border: 1px solid #3a4a58;
+    border-radius: 8px;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.55);
+    z-index: 8900;
+    color: #d4dde6;
+    font-family: 'Courier New', monospace;
+    padding: 7px 9px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 6px 8px;
+    align-items: center;
+    pointer-events: auto;
+}
+.arena-mode-panel label {
+    font-size: 11px;
+    color: #90a3b8;
+    font-weight: 700;
+}
+.arena-mode-panel select {
+    background: #1a2330;
+    color: #dcecff;
+    border: 1px solid #3f5368;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 11px;
+    height: 26px;
+    font-family: inherit;
+}
+#arena-mode-status {
+    grid-column: 1 / -1;
+    color: #9ed5ff;
+    font-size: 10px;
+    letter-spacing: 0.3px;
+}
+
 .ai-debug-panel {
     position: fixed;
     top: 120px;
@@ -386,6 +429,104 @@ body { margin: 0; padding: 0; overflow: hidden; background-color: #0c0c0c; font-
     font-family: inherit;
 }
 
+.temp-score-panel {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    width: min(360px, 92vw);
+    background: rgba(9, 13, 18, 0.92);
+    border: 1px solid #3a4a58;
+    border-radius: 8px;
+    box-shadow: 0 0 16px rgba(0, 0, 0, 0.6);
+    z-index: 9998;
+    color: #d4dde6;
+    font-family: 'Courier New', monospace;
+    padding: 8px;
+    display: grid;
+    gap: 6px;
+}
+.temp-score-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: bold;
+}
+.temp-score-reset {
+    background: #23161a;
+    color: #ffb8b8;
+    border: 1px solid #72434c;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.temp-score-row {
+    display: grid;
+    grid-template-columns: 88px 46px 1fr 46px;
+    gap: 6px;
+    align-items: center;
+}
+.temp-score-label {
+    font-size: 11px;
+    color: #8fb3d3;
+}
+.temp-score-value {
+    text-align: center;
+    border: 1px solid #3f5368;
+    border-radius: 4px;
+    background: rgba(23, 32, 42, 0.7);
+    padding: 3px 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+.temp-score-btn {
+    background: #1a2330;
+    color: #dcecff;
+    border: 1px solid #3f5368;
+    border-radius: 4px;
+    height: 24px;
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+}
+.temp-score-quick-row {
+    grid-template-columns: 1fr auto auto;
+}
+.temp-score-active {
+    font-size: 10px;
+    color: #8fb3d3;
+}
+.temp-score-note-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+}
+.temp-score-note-row input {
+    background: #111923;
+    color: #dcecff;
+    border: 1px solid #3f5368;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-family: inherit;
+}
+.temp-score-log {
+    max-height: 120px;
+    overflow: auto;
+    border-top: 1px dashed rgba(92, 111, 129, 0.6);
+    padding-top: 6px;
+    font-size: 10px;
+    color: #9db2c8;
+    line-height: 1.4;
+}
+.temp-score-log-entry {
+    border: 1px solid rgba(73, 88, 102, 0.55);
+    border-radius: 4px;
+    padding: 2px 6px;
+    margin-bottom: 4px;
+}
+
 /* ========================================================================
    ⚡ 畫面收窄時的響應式軍規佈局 (Responsive Tactical Layout)
    ======================================================================== */
@@ -408,6 +549,11 @@ body { margin: 0; padding: 0; overflow: hidden; background-color: #0c0c0c; font-
     }
     .ai-debug-body {
         grid-template-columns: 1fr;
+    }
+    .temp-score-panel {
+        right: 8px;
+        bottom: 8px;
+        width: min(96vw, 360px);
     }
     
     /* 縮小按鈕內邊距與字型，防止在窄螢幕下溢出 */

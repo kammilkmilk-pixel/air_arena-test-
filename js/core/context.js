@@ -27,7 +27,8 @@ window.GameContext = {
         replayMode: false,
         mslVisOffset: null,
         virtualReplayTime: undefined,
-        lastReplayTime: undefined
+        lastReplayTime: undefined,
+        arenaMode: 'dense-urban'
     },
     services: {},
 
@@ -58,6 +59,34 @@ window.GameContext = {
         const fn = this.services[name];
         if (typeof fn !== 'function') return undefined;
         return fn(...args);
+    },
+
+    sanitizeArenaMode(mode) {
+        if (mode === 'buildings') return 'dense-urban';
+        const modes = ['blank', 'visual-only', 'sparse-urban', 'medium-urban', 'dense-urban', 'buildings', 'obstacle-stress'];
+        return modes.includes(mode) ? mode : 'dense-urban';
+    },
+
+    setArenaMode(mode) {
+        const nextMode = this.sanitizeArenaMode(mode);
+        this.state.arenaMode = nextMode;
+        try {
+            window.localStorage && window.localStorage.setItem('airArenaArenaMode', nextMode);
+        } catch (_) {}
+        this.callService('setArenaMode', nextMode);
+        return nextMode;
+    },
+
+    getArenaMode() {
+        return this.sanitizeArenaMode(this.state.arenaMode);
+    },
+
+    isBuildingCollisionEnabled() {
+        return ['sparse-urban', 'medium-urban', 'dense-urban', 'buildings', 'obstacle-stress'].includes(this.getArenaMode());
+    },
+
+    areBuildingsVisible() {
+        return this.getArenaMode() !== 'blank';
     },
 
     getActiveTeamId() {
@@ -154,6 +183,7 @@ window.GameContext = {
             aiState: team.aiState || 'player',
             aiStatusText: team.aiStatusText || 'PLAYER CONTROL',
             aiManualOverride: team.aiManualOverride || 'auto',
+            aiPolicyMode: team.aiPolicyMode || 'heuristic',
             pendingPitch: team.pendingPitch,
             pendingYaw: team.pendingYaw,
             pendingRoll: team.pendingRoll,
