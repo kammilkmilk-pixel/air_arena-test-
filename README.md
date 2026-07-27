@@ -68,7 +68,7 @@ npm start
 
 瀏覽器開啟 `http://localhost:8080/index.html`（**不可**直接雙擊 HTML，需本地伺服器載入 GLB/JSON）。
 
-開發/調參面板（場地模式、AI debug、臨時評分）預設隱藏；加上 `?dev=1` 顯示，例如 `http://localhost:8080/index.html?dev=1`。
+開發/調參面板（場地模式、臨時評分）預設隱藏；加上 `?dev=1` 顯示。**AI 決策樹面板**在隊伍啟用 AI 時會自動顯示（右鍵/雙擊隊伍按鈕切換 AI，再點該隊「規劃中」按鈕展開）。
 
 若未安裝 Node.js，也可使用：`npx serve -l 8080 .`
 
@@ -84,7 +84,7 @@ npm run test:ai
 
 | Stage | 重點 |
 |-------|------|
-| A-open-sky | 空域飛控、失速恢復 |
+| A-open-sky | 空域飛控、失速恢復；**enforce_combat_gates**（enemy HP / gun hits / turns / win rate） |
 | B-light-urban | 稀疏建築 |
 | C-medium-urban | 走廊/中等密度 |
 | D-full-map | 完整地圖（CONFIG 建築布局） |
@@ -170,7 +170,7 @@ npm run autotune:pipeline
 2. `autotune:merge` 找穩定候選與共識參數  
 3. `autotune:apply` 把參數寫入 `js/ai/pilot-tuning.local.js`
 
-套用後可在 `?dev=1` 的 AI debug 面板看到目前 `TUNING` 來源檔名與生成時間。
+套用後可在 AI 決策樹面板看到目前 `TUNING` 來源檔名與生成時間。
 
 ### AI 課程式測試關卡
 
