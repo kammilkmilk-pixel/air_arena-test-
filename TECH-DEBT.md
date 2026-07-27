@@ -1,8 +1,8 @@
-# Technical Debt Log — Air Arena v2.2 Stable
+# Technical Debt Log — Air Arena v3.0
 
 **Snapshot date:** 2026-07-27  
-**Context:** Post FOX2-FIRST / gun LCOS / range / opening-ambush tuning pass.  
-**Purpose:** Record known debt before version freeze. Do not treat as a blocker list unless marked **High**.
+**Context:** Post coop/wingman, wreck-fall, match-setup pass.  
+**Purpose:** Record known debt before v3.0 backup. Do not treat as a blocker list unless marked **High**.
 
 ---
 
@@ -11,8 +11,32 @@
 | Severity | Count | Focus |
 |----------|------:|-------|
 | High     | 5     | Envelope sync, pylon bypass, gate order, regression gap, ambush flag |
-| Medium   | 11    | Magic numbers, HUD coupling, StateMachine growth, unused constants |
-| Low      | 6     | Naming/units, scoring drift, deprecated aliases |
+| Medium   | 14    | Wreck replay/serialize, magic numbers, HUD coupling, StateMachine growth |
+| Low      | 7     | Debris cleanup, naming/units, deprecated aliases |
+
+---
+
+## v3.0 新增（Wreck / Coop）
+
+### M12. ACMI 重播不含碎片爆炸
+- **Where:** `render.js` (`spawnAircraftDebris`), `combat.js` (`finalizeWreckBurst`)
+- **Issue:** 碎片為 `finishTurn` 即時生成，未寫入 `battleLog.vfxTriggers`。
+- **Later fix:** 在 log 加 `debris_burst` trigger，或重播時依 `wreckPhase` 重播。
+
+### M13. `wreckPhase` / `wreckBurstTurn` 未序列化
+- **Where:** `context.js` `getSerializableTeamState`
+- **Risk:** 存檔/重載或外部工具無法還原墜落中狀態。
+
+### M14. `aircraftDebris` 新局未清空
+- **Where:** `render.js` `aircraftDebris[]`
+- **Risk:** 快速重開 Match 時碎片短暫殘留。
+
+### L7. 硬毀無延遲碎片
+- **Design:** 墜地/對撞即爆；僅軟殺+空中墜地有碎片。若需統一可後補。
+
+### ✅ Fixed in v3.0: wreckFall 雙重 execute
+- **Was:** `planning` + `uiScheduleBothAITurn` 與 `setTimeout(executeTurn)` 並行。
+- **Fix:** `wreckFall: true` 跳過 AI 排程；`scheduleWreckFallTurn` + `turnExecutionLocked` 單一路徑。
 
 ---
 
@@ -144,17 +168,17 @@
 
 ---
 
-## Freeze checklist (this version)
+## Freeze checklist (v3.0)
 
-- [x] FOX2-FIRST: random opening ambush (~20%)  
-- [x] FOX-2 envelope: min 45 / max+seeker 120  
-- [x] Gun range: 70; LCOS yellow→red in envelope  
-- [x] Outer ring always; inverted-T after schedule (gun only)  
-- [x] Missile outer ring + seeker-red  
-- [x] Spawn height 38; ambush perch 44  
-- [x] hybridPress cannot override fox2-first safety/flare  
-- [ ] User save / tag this tree as the frozen build  
+- [x] Match Setup 1v1 / 2v2 + seat control/loadout
+- [x] 四機編制 `red`/`red2`/`blue`/`blue2` + 陣營 API
+- [x] 點選 / 鎖定目標 / 追蹤鏡頭
+- [x] Wingman：`follow` / `cover` / `break` / `attack`
+- [x] 軟殺緩墜 → 下回合 `spawnAircraftDebris`
+- [x] wreckFall 單一路徑（無雙重 execute）
+- [x] FOX2-FIRST ambush ~20%；gun 70；FOX-2 45–120；spawn Y 38
+- [ ] User save / tag v3.0 backup
 
 ---
 
-*Generated for version archive. Update this file when High items are resolved.*
+*Updated for v3.0 backup. See README.md 核心系統字典 for feature dictionary.*

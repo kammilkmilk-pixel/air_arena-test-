@@ -3,15 +3,34 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect fill='%2300bcd4' width='16' height='16'/%3E%3C/svg%3E">
     <title>垂直空域 (Vertical Airspace) - 側翼 MFD 完全體</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="theme-red">
-    <!-- 1. 開場授權黑幕 -->
+    <!-- 1. 開場授權黑幕 + 對戰設定 -->
     <div id="startup-screen">
-        <div id="startup-text">
-            ENTERING COMBAT AIRSPACE...<br>
-            <span style="color: #ff0055; font-size: 24px; letter-spacing: 6px;">ENGAGEMENT AUTHORIZED</span>
+        <div id="startup-shell">
+            <div id="startup-text">
+                ENTERING COMBAT AIRSPACE...<br>
+                <span class="startup-sub">ENGAGEMENT AUTHORIZED</span>
+            </div>
+            <div id="match-setup-panel" hidden>
+                <div class="match-setup-title">MATCH SETUP</div>
+                <div class="match-setup-section">
+                    <div class="match-setup-label">對戰模式</div>
+                    <div class="match-mode-row" role="group" aria-label="match mode">
+                        <button type="button" class="match-mode-btn is-active" data-mode="1v1">1 vs 1</button>
+                        <button type="button" class="match-mode-btn" data-mode="2v2">2 vs 2</button>
+                    </div>
+                    <div id="match-mode-hint" class="match-setup-hint">2v2：翼機可收僚機令（跟隨／攻擊我的目標／掩護／脫離）。建議 RED-1 人工、RED-2 AI 測合作。</div>
+                </div>
+                <div class="match-setup-section">
+                    <div class="match-setup-label">機組配置</div>
+                    <div id="match-seat-list" class="match-seat-list"></div>
+                </div>
+                <button type="button" id="btn-match-engage" class="match-engage-btn">ENGAGE</button>
+            </div>
         </div>
     </div>
     
@@ -41,7 +60,9 @@
 
     <!-- 5. 3D 空間浮動標籤 -->
     <div id="alt-label-red" class="alt-label"></div>
+    <div id="alt-label-red2" class="alt-label"></div>
     <div id="alt-label-blue" class="alt-label"></div>
+    <div id="alt-label-blue2" class="alt-label"></div>
     <div id="alt-label-ghost" class="alt-label"></div>
     
     <!-- 6. WebGL 渲染畫布容器 -->
@@ -62,14 +83,39 @@
     <div id="replay-tag-blue" class="replay-floating-tag"></div>
 
 <div id="panel-red-team" class="team-panel-group layout-top-left">
-    <button id="btn-sel-red" style="background: #ff0055; color: #fff; border: 2px solid #fff; padding: 8px 16px; font-weight: bold; cursor: pointer; border-radius: 4px; box-shadow: 0 0 10px rgba(255,0,85,0.5);">RED TEAM</button>
-    <button id="btn-engage-red" class="cockpit-rect-btn" style="background: rgba(0,0,0,0.5); color: #fff; border: 2px solid #aaa; padding: 6px 12px; font-weight: bold; cursor: pointer; border-radius: 16px;">規劃中</button>
+    <div class="team-seat-row" data-team-id="red">
+        <button id="btn-sel-red" class="team-sel-btn" type="button">RED-1</button>
+        <button id="btn-engage-red" class="cockpit-rect-btn" type="button">規劃中</button>
+    </div>
+    <div class="team-seat-row" data-team-id="red2" hidden>
+        <button id="btn-sel-red2" class="team-sel-btn" type="button">RED-2</button>
+        <button id="btn-engage-red2" class="cockpit-rect-btn" type="button">規劃中</button>
+    </div>
 </div>
 
 <div id="panel-blue-team" class="team-panel-group layout-top-right">
-    <button id="btn-sel-blue" style="background: #111; color: #00bcd4; border: 2px solid #444; padding: 8px 16px; font-weight: bold; cursor: pointer; border-radius: 4px;">BLUE TEAM</button>
-    <button id="btn-engage-blue" class="cockpit-rect-btn" style="background: rgba(0,0,0,0.5); color: #fff; border: 2px solid #aaa; padding: 6px 12px; font-weight: bold; cursor: pointer; border-radius: 16px;">規劃中</button>
+    <div class="team-seat-row" data-team-id="blue">
+        <button id="btn-sel-blue" class="team-sel-btn" type="button">BLUE-1</button>
+        <button id="btn-engage-blue" class="cockpit-rect-btn" type="button">規劃中</button>
+    </div>
+    <div class="team-seat-row" data-team-id="blue2" hidden>
+        <button id="btn-sel-blue2" class="team-sel-btn" type="button">BLUE-2</button>
+        <button id="btn-engage-blue2" class="cockpit-rect-btn" type="button">規劃中</button>
+    </div>
 </div>
+
+<div id="wingman-order-hud" hidden>
+    <div class="wingman-frame" aria-hidden="true"></div>
+    <div class="wingman-orders" role="group" aria-label="wingman orders">
+        <div class="wingman-orders-title">WINGMAN</div>
+        <button type="button" class="wingman-order-btn" data-order="follow">跟隨</button>
+        <button type="button" class="wingman-order-btn" data-order="attack">攻擊我的目標</button>
+        <button type="button" class="wingman-order-btn" data-order="cover">掩護</button>
+        <button type="button" class="wingman-order-btn" data-order="break">脫離</button>
+    </div>
+</div>
+
+<div id="scenario-test-banner" class="scenario-test-banner"></div>
 
 <div id="arena-mode-panel" class="arena-mode-panel">
     <label for="arena-mode-select">場地模式</label>
@@ -91,6 +137,13 @@
     </div>
     <div id="ai-debug-body" class="ai-debug-body">
         <div id="ai-debug-content" class="ai-debug-team">NPC: 待機中</div>
+        <div class="ai-debug-actions">
+            <button id="btn-ai-debug-copy" class="ai-debug-action-btn" type="button">複製快照</button>
+            <button id="btn-ai-debug-download" class="ai-debug-action-btn" type="button">下載 JSON</button>
+            <button id="btn-ai-debug-record" class="ai-debug-action-btn" type="button">開始錄製</button>
+            <button id="btn-ai-debug-download-trace" class="ai-debug-action-btn" type="button" disabled>下載錄製</button>
+            <span id="ai-debug-record-status" class="ai-debug-record-status">錄製: OFF (0)</span>
+        </div>
         <div class="ai-debug-control">
             <label for="ai-override-active">人工干預</label>
             <select id="ai-override-active">
@@ -103,8 +156,9 @@
         <div class="ai-debug-control">
             <label for="ai-policy-mode">策略模式</label>
             <select id="ai-policy-mode">
-                <option value="heuristic">HEURISTIC</option>
-                <option value="hybrid">HYBRID EXP</option>
+                <option value="heuristic">HEURISTIC（防衛優先）</option>
+                <option value="hybrid">HYBRID（壓制微調）</option>
+                <option value="fox2-first">FOX2-FIRST（開局搶射）</option>
             </select>
         </div>
     </div>
@@ -291,6 +345,7 @@
     <script src="js/ai/pilot-tuning-defaults.js"></script>
     <script src="js/ai/pilot-tuning.local.js" onerror="this.onerror=null;this.src='js/ai/pilot-tuning.local.example.js'"></script>
     <script src="js/ai/pilot-ai.js"></script>
+    <script src="js/ai/scenario-flare-test.js"></script>
     <script src="js/view/render.js"></script>
     <script src="js/view/hud.js"></script>
     <script src="js/view/ui.js"></script>
