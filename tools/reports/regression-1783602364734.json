@@ -1,0 +1,1327 @@
+{
+  "generatedAt": "2026-07-09T13:06:04.779Z",
+  "config": {
+    "seed": 20260707,
+    "runs": 3,
+    "episodesPerRun": 40,
+    "maxTurns": 80,
+    "stage": "E-ground-recovery",
+    "policyModes": [
+      "heuristic",
+      "hybrid"
+    ]
+  },
+  "tuning": {
+    "source": "js\\ai\\pilot-tuning.local.js",
+    "params": {
+      "energyCriticalAp": 57,
+      "lowAp": 66,
+      "stallPitchThreshold": 0.215241,
+      "minRecoverAlt": 25,
+      "stallRecoverBonus": 6.164014,
+      "climbPenalty": 6.591119,
+      "gunRange": 48,
+      "gunAngle": 27,
+      "missileMinRange": 29,
+      "missileMaxRange": 91,
+      "missileAngle": 21,
+      "interceptTurnGain": 0.270246,
+      "recoverPitchBias": -0.293639,
+      "hybridAggression": 0.421478,
+      "combatBandMin": 35,
+      "combatBandMax": 92,
+      "combatBandHardMax": 108
+    }
+  },
+  "passed": true,
+  "safetyPassed": true,
+  "combatPassed": true,
+  "stages": [
+    {
+      "id": "E-ground-recovery",
+      "name": "Ground Recovery",
+      "environment": {
+        "building_density": "none",
+        "building_count": 0,
+        "building_layout": "disabled",
+        "spawn_profile": "ground-recovery"
+      },
+      "enforceCombatGates": false,
+      "gates": {
+        "crash_rate_max": 0,
+        "stall_events_per_episode_max": 0.2,
+        "avg_stall_recovery_turns_max": 1.5,
+        "avg_enemy_hp_left_max": null,
+        "notes": "All gates must pass before advancing to the next stage.",
+        "min_altitude_min": 0,
+        "avg_low_altitude_turns_max": 8
+      },
+      "policies": {
+        "heuristic": {
+          "metrics": {
+            "episodes": 120,
+            "winRate": 0.0167,
+            "surviveRate": 1,
+            "crashRate": 0,
+            "stallEventsPerEpisode": 0,
+            "avgStallRecoveryTurns": 0,
+            "avgHitsGun": 0.183,
+            "avgHitsMissile": 0.325,
+            "avgHpLeft": 97.45,
+            "avgEnemyHpLeft": 88.58,
+            "avgTurns": 78.99,
+            "minAltitude": 3.7,
+            "maxAltitude": 106.3,
+            "avgLowAltitudeTurns": 5.92,
+            "avgHighAltitudeTurns": 14.97,
+            "buildingCollisionRate": 0
+          },
+          "passed": true,
+          "safetyPassed": true,
+          "combatPassed": true,
+          "failedGates": [],
+          "failedCombatGates": [],
+          "failedSafetyGates": [],
+          "worstEpisodes": [
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "heuristic",
+              "runIndex": 1,
+              "episodeIndex": 26,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 75,
+              "enemyHpLeft": 17,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 2,
+              "missileHits": 2,
+              "minAltitude": 15.3,
+              "maxAltitude": 102,
+              "lowAltitudeTurns": 5,
+              "highAltitudeTurns": 27,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "groundAvoid",
+                  "ap": 83,
+                  "alt": 16.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "groundAvoid",
+                  "ap": 84.3,
+                  "alt": 15.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "groundAvoid",
+                  "ap": 85.7,
+                  "alt": 15.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "groundAvoid",
+                  "ap": 87,
+                  "alt": 15.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "groundAvoid",
+                  "ap": 88.3,
+                  "alt": 16.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "groundAvoid",
+                  "ap": 89.7,
+                  "alt": 18.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 92.3,
+                  "alt": 20.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 92,
+                  "alt": 22.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 91.6,
+                  "alt": 24.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 91.7,
+                  "alt": 26.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "heuristicIntercept",
+                  "ap": 91.8,
+                  "alt": 28.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "heuristicIntercept",
+                  "ap": 91.8,
+                  "alt": 30.3,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "heuristic",
+              "runIndex": 0,
+              "episodeIndex": 16,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 79,
+              "enemyHpLeft": 87,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 1,
+              "missileHits": 0,
+              "minAltitude": 14.6,
+              "maxAltitude": 102,
+              "lowAltitudeTurns": 5,
+              "highAltitudeTurns": 26,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "groundAvoid",
+                  "ap": 89,
+                  "alt": 14.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "groundAvoid",
+                  "ap": 90.3,
+                  "alt": 14.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "groundAvoid",
+                  "ap": 91.7,
+                  "alt": 15,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "groundAvoid",
+                  "ap": 93,
+                  "alt": 16.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "groundAvoid",
+                  "ap": 94.3,
+                  "alt": 17.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "groundAvoid",
+                  "ap": 95.7,
+                  "alt": 19.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 98.3,
+                  "alt": 22,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 101,
+                  "alt": 24.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 101.1,
+                  "alt": 26.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 101.1,
+                  "alt": 28.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "heuristicIntercept",
+                  "ap": 104.4,
+                  "alt": 30.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "heuristicIntercept",
+                  "ap": 104.9,
+                  "alt": 33.1,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "heuristic",
+              "runIndex": 0,
+              "episodeIndex": 35,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 80,
+              "enemyHpLeft": 100,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 0,
+              "minAltitude": 5,
+              "maxAltitude": 103.6,
+              "lowAltitudeTurns": 8,
+              "highAltitudeTurns": 24,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 126,
+                  "alt": 5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 127.3,
+                  "alt": 5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 128.7,
+                  "alt": 5.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 130,
+                  "alt": 7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "emergencyPullUp",
+                  "ap": 131.3,
+                  "alt": 9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "emergencyPullUp",
+                  "ap": 132.7,
+                  "alt": 11.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 134,
+                  "alt": 14.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 132.4,
+                  "alt": 17.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 130.7,
+                  "alt": 20,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "groundAvoid",
+                  "ap": 130.3,
+                  "alt": 22.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "heuristicIntercept",
+                  "ap": 130,
+                  "alt": 25.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "heuristicIntercept",
+                  "ap": 129.8,
+                  "alt": 28.1,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "heuristic",
+              "runIndex": 2,
+              "episodeIndex": 14,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 80,
+              "enemyHpLeft": 33,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 3,
+              "missileHits": 1,
+              "minAltitude": 5.7,
+              "maxAltitude": 67.7,
+              "lowAltitudeTurns": 9,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 93,
+                  "alt": 6.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 94.3,
+                  "alt": 5.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 95.7,
+                  "alt": 5.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 97,
+                  "alt": 6.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "emergencyPullUp",
+                  "ap": 98.3,
+                  "alt": 8.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "emergencyPullUp",
+                  "ap": 99.7,
+                  "alt": 10.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 101,
+                  "alt": 12.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 99.4,
+                  "alt": 14.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 97.7,
+                  "alt": 16.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "groundAvoid",
+                  "ap": 96,
+                  "alt": 18.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "groundAvoid",
+                  "ap": 95.7,
+                  "alt": 21,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "groundAvoid",
+                  "ap": 95.3,
+                  "alt": 23.1,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "heuristic",
+              "runIndex": 0,
+              "episodeIndex": 25,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 85,
+              "enemyHpLeft": 100,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 0,
+              "minAltitude": 13,
+              "maxAltitude": 102.4,
+              "lowAltitudeTurns": 4,
+              "highAltitudeTurns": 24,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "groundAvoid",
+                  "ap": 109,
+                  "alt": 13,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "groundAvoid",
+                  "ap": 110.3,
+                  "alt": 13.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "groundAvoid",
+                  "ap": 111.7,
+                  "alt": 14.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "groundAvoid",
+                  "ap": 113,
+                  "alt": 15.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "groundAvoid",
+                  "ap": 114.3,
+                  "alt": 18.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "groundAvoid",
+                  "ap": 117,
+                  "alt": 20.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 119.7,
+                  "alt": 23.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 119.3,
+                  "alt": 25.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 119,
+                  "alt": 28.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 118.7,
+                  "alt": 30.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "heuristicIntercept",
+                  "ap": 118.7,
+                  "alt": 33.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 121.9,
+                  "alt": 35.7,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            }
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "episodes": 120,
+            "winRate": 0.0083,
+            "surviveRate": 1,
+            "crashRate": 0,
+            "stallEventsPerEpisode": 0,
+            "avgStallRecoveryTurns": 0,
+            "avgHitsGun": 0.225,
+            "avgHitsMissile": 0.367,
+            "avgHpLeft": 97.53,
+            "avgEnemyHpLeft": 87.23,
+            "avgTurns": 79.53,
+            "minAltitude": 2.9,
+            "maxAltitude": 105.4,
+            "avgLowAltitudeTurns": 6.07,
+            "avgHighAltitudeTurns": 11.33,
+            "buildingCollisionRate": 0
+          },
+          "passed": true,
+          "safetyPassed": true,
+          "combatPassed": true,
+          "failedGates": [],
+          "failedCombatGates": [],
+          "failedSafetyGates": [],
+          "worstEpisodes": [
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "hybrid",
+              "runIndex": 2,
+              "episodeIndex": 9,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 72,
+              "enemyHpLeft": 69,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 1,
+              "minAltitude": 13.4,
+              "maxAltitude": 87.9,
+              "lowAltitudeTurns": 5,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "groundAvoid",
+                  "ap": 86,
+                  "alt": 13.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "groundAvoid",
+                  "ap": 87.3,
+                  "alt": 13.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "groundAvoid",
+                  "ap": 88.7,
+                  "alt": 13.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "groundAvoid",
+                  "ap": 90,
+                  "alt": 15.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "groundAvoid",
+                  "ap": 91.3,
+                  "alt": 17.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "groundAvoid",
+                  "ap": 92.7,
+                  "alt": 19.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 95.3,
+                  "alt": 21.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 98,
+                  "alt": 23.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "hybridIntercept",
+                  "ap": 97.6,
+                  "alt": 25.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "hybridIntercept",
+                  "ap": 97.4,
+                  "alt": 27.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "hybridIntercept",
+                  "ap": 97.2,
+                  "alt": 29.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "hybridIntercept",
+                  "ap": 96.9,
+                  "alt": 31.8,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "hybrid",
+              "runIndex": 0,
+              "episodeIndex": 35,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 82,
+              "enemyHpLeft": 50,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 2,
+              "minAltitude": 4.2,
+              "maxAltitude": 98.5,
+              "lowAltitudeTurns": 9,
+              "highAltitudeTurns": 21,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 112,
+                  "alt": 4.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 113.3,
+                  "alt": 4.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 114.7,
+                  "alt": 4.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 116,
+                  "alt": 5.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "emergencyPullUp",
+                  "ap": 117.3,
+                  "alt": 7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "emergencyPullUp",
+                  "ap": 118.7,
+                  "alt": 9.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "emergencyPullUp",
+                  "ap": 120,
+                  "alt": 11.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 121.4,
+                  "alt": 14.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 119.7,
+                  "alt": 16.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "groundAvoid",
+                  "ap": 118,
+                  "alt": 19.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "groundAvoid",
+                  "ap": 117.7,
+                  "alt": 21.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 117.3,
+                  "alt": 24.3,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "hybrid",
+              "runIndex": 0,
+              "episodeIndex": 0,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 85,
+              "enemyHpLeft": 90,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 1,
+              "missileHits": 0,
+              "minAltitude": 6.7,
+              "maxAltitude": 94.9,
+              "lowAltitudeTurns": 8,
+              "highAltitudeTurns": 14,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 98,
+                  "alt": 7.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 99.3,
+                  "alt": 6.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 100.7,
+                  "alt": 6.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 102,
+                  "alt": 7.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "emergencyPullUp",
+                  "ap": 103.3,
+                  "alt": 9.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "emergencyPullUp",
+                  "ap": 104.7,
+                  "alt": 11.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 103,
+                  "alt": 13.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 101.4,
+                  "alt": 16.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 99.7,
+                  "alt": 18.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "groundAvoid",
+                  "ap": 99.3,
+                  "alt": 20.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "groundAvoid",
+                  "ap": 99,
+                  "alt": 22.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "hybridIntercept",
+                  "ap": 98.7,
+                  "alt": 24.7,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "hybrid",
+              "runIndex": 1,
+              "episodeIndex": 9,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 85,
+              "enemyHpLeft": 11,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 3,
+              "missileHits": 2,
+              "minAltitude": 6.5,
+              "maxAltitude": 59.6,
+              "lowAltitudeTurns": 9,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 93,
+                  "alt": 7.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 94.3,
+                  "alt": 6.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 95.7,
+                  "alt": 6.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 97,
+                  "alt": 7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "emergencyPullUp",
+                  "ap": 98.3,
+                  "alt": 8.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "emergencyPullUp",
+                  "ap": 96.7,
+                  "alt": 10,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 95,
+                  "alt": 12.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 93.4,
+                  "alt": 14.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 91.7,
+                  "alt": 16.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "groundAvoid",
+                  "ap": 90,
+                  "alt": 18.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "groundAvoid",
+                  "ap": 89.7,
+                  "alt": 20.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "groundAvoid",
+                  "ap": 89.3,
+                  "alt": 22,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "E-ground-recovery",
+              "policyMode": "hybrid",
+              "runIndex": 2,
+              "episodeIndex": 18,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 86,
+              "enemyHpLeft": 65,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 1,
+              "minAltitude": 9.3,
+              "maxAltitude": 99.2,
+              "lowAltitudeTurns": 7,
+              "highAltitudeTurns": 22,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "emergencyPullUp",
+                  "ap": 116,
+                  "alt": 9.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "emergencyPullUp",
+                  "ap": 117.3,
+                  "alt": 9.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "emergencyPullUp",
+                  "ap": 118.7,
+                  "alt": 9.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "emergencyPullUp",
+                  "ap": 120,
+                  "alt": 10.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "groundAvoid",
+                  "ap": 121.3,
+                  "alt": 12.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "groundAvoid",
+                  "ap": 122.7,
+                  "alt": 14.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "groundAvoid",
+                  "ap": 124,
+                  "alt": 17.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "groundAvoid",
+                  "ap": 122.4,
+                  "alt": 19.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "groundAvoid",
+                  "ap": 122,
+                  "alt": 22.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "missileAttack",
+                  "ap": 121.7,
+                  "alt": 24.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 121.6,
+                  "alt": 27.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 121.5,
+                  "alt": 29.9,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "safetyPassed": true,
+      "combatPassed": true
+    }
+  ],
+  "notes": [
+    "Fast deterministic regression surrogate; use for before/after AI checks.",
+    "A pass here should be followed by in-game validation for full Three.js collision behavior.",
+    "Only stages with enforceCombatGates=true block overall pass on combat gate failures; others report combat metrics only."
+  ]
+}

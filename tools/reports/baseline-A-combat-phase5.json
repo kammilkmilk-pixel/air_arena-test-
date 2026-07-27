@@ -1,0 +1,1330 @@
+{
+  "generatedAt": "2026-07-26T12:49:38.857Z",
+  "config": {
+    "seed": 20260707,
+    "runs": 3,
+    "episodesPerRun": 40,
+    "maxTurns": 80,
+    "stage": "A-open-sky",
+    "policyModes": [
+      "heuristic",
+      "hybrid"
+    ]
+  },
+  "tuning": {
+    "source": "js\\ai\\pilot-tuning.local.js",
+    "params": {
+      "energyCriticalAp": 57,
+      "lowAp": 66,
+      "stallPitchThreshold": 0.215241,
+      "minRecoverAlt": 25,
+      "stallRecoverBonus": 6.164014,
+      "climbPenalty": 6.591119,
+      "gunRange": 48,
+      "gunAngle": 27,
+      "missileMinRange": 29,
+      "missileMaxRange": 91,
+      "missileAngle": 21,
+      "interceptTurnGain": 0.270246,
+      "recoverPitchBias": -0.293639,
+      "hybridAggression": 0.421478,
+      "combatBandMin": 35,
+      "combatBandMax": 92,
+      "combatBandHardMax": 108
+    }
+  },
+  "passed": true,
+  "safetyPassed": true,
+  "combatPassed": true,
+  "stages": [
+    {
+      "id": "A-open-sky",
+      "name": "Open Sky Baseline",
+      "environment": {
+        "building_density": "none",
+        "building_count": 0,
+        "building_layout": "disabled",
+        "spawn_profile": "default"
+      },
+      "enforceCombatGates": true,
+      "gates": {
+        "crash_rate_max": 0.04,
+        "stall_events_per_episode_max": 0.4,
+        "avg_stall_recovery_turns_max": 2,
+        "avg_enemy_hp_left_max": 72,
+        "notes": "All gates must pass before advancing to the next stage.",
+        "max_altitude_max": 120,
+        "avg_high_altitude_turns_max": 13,
+        "avg_hits_gun_min": 0.15,
+        "avg_turns_max": 65,
+        "win_rate_min": 0.02
+      },
+      "policies": {
+        "heuristic": {
+          "metrics": {
+            "episodes": 120,
+            "winRate": 0.2583,
+            "surviveRate": 1,
+            "crashRate": 0,
+            "stallEventsPerEpisode": 0,
+            "avgStallRecoveryTurns": 0,
+            "avgHitsGun": 0.475,
+            "avgHitsMissile": 1.667,
+            "avgHpLeft": 96.13,
+            "avgEnemyHpLeft": 41.08,
+            "avgTurns": 62.93,
+            "minAltitude": 24.4,
+            "maxAltitude": 96.4,
+            "avgLowAltitudeTurns": 0,
+            "avgHighAltitudeTurns": 0.49,
+            "buildingCollisionRate": 0
+          },
+          "passed": true,
+          "safetyPassed": true,
+          "combatPassed": true,
+          "failedGates": [],
+          "failedCombatGates": [],
+          "failedSafetyGates": [],
+          "worstEpisodes": [
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "heuristic",
+              "runIndex": 1,
+              "episodeIndex": 4,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 69,
+              "enemyHpLeft": 36,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 2,
+              "missileHits": 1,
+              "minAltitude": 32.6,
+              "maxAltitude": 70.3,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "heuristicIntercept",
+                  "ap": 117,
+                  "alt": 48.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "heuristicIntercept",
+                  "ap": 124.3,
+                  "alt": 49.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "heuristicIntercept",
+                  "ap": 131.5,
+                  "alt": 49.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "heuristicIntercept",
+                  "ap": 135.8,
+                  "alt": 50.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "heuristicIntercept",
+                  "ap": 140,
+                  "alt": 51.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "heuristicIntercept",
+                  "ap": 144.3,
+                  "alt": 52.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 53,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 53.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 54.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 55.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 56.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 57.5,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "heuristic",
+              "runIndex": 2,
+              "episodeIndex": 30,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 79,
+              "enemyHpLeft": 36,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 2,
+              "minAltitude": 30,
+              "maxAltitude": 68.2,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "heuristicIntercept",
+                  "ap": 101,
+                  "alt": 46.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "heuristicIntercept",
+                  "ap": 107.8,
+                  "alt": 47.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "heuristicIntercept",
+                  "ap": 114.6,
+                  "alt": 47.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "heuristicIntercept",
+                  "ap": 121.3,
+                  "alt": 48.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "heuristicIntercept",
+                  "ap": 128.1,
+                  "alt": 49.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "heuristicIntercept",
+                  "ap": 134.9,
+                  "alt": 50,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "heuristicIntercept",
+                  "ap": 138.7,
+                  "alt": 50.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 142.5,
+                  "alt": 51.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 53,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 54.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 55.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 56.2,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "heuristic",
+              "runIndex": 2,
+              "episodeIndex": 7,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 80,
+              "enemyHpLeft": 71,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 2,
+              "missileHits": 0,
+              "minAltitude": 36.2,
+              "maxAltitude": 74.3,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "heuristicIntercept",
+                  "ap": 89,
+                  "alt": 39.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "heuristicIntercept",
+                  "ap": 96.1,
+                  "alt": 40.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "heuristicIntercept",
+                  "ap": 103.1,
+                  "alt": 40.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "heuristicIntercept",
+                  "ap": 110.2,
+                  "alt": 41.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "heuristicIntercept",
+                  "ap": 117.3,
+                  "alt": 42.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "heuristicIntercept",
+                  "ap": 121.4,
+                  "alt": 43.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "heuristicIntercept",
+                  "ap": 125.4,
+                  "alt": 44.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 129.5,
+                  "alt": 45.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 133.6,
+                  "alt": 46.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "heuristicIntercept",
+                  "ap": 134.5,
+                  "alt": 47.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "heuristicIntercept",
+                  "ap": 138.5,
+                  "alt": 48.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 139.4,
+                  "alt": 50,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "heuristic",
+              "runIndex": 0,
+              "episodeIndex": 3,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 81,
+              "enemyHpLeft": 5,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 2,
+              "missileHits": 2,
+              "minAltitude": 30.2,
+              "maxAltitude": 68.1,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "heuristicIntercept",
+                  "ap": 116,
+                  "alt": 44.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "heuristicIntercept",
+                  "ap": 123.3,
+                  "alt": 45.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "heuristicIntercept",
+                  "ap": 130.6,
+                  "alt": 45.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "heuristicIntercept",
+                  "ap": 137.9,
+                  "alt": 46.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "heuristicIntercept",
+                  "ap": 142.2,
+                  "alt": 47.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 48.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 49.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 50.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 51.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 52.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 53.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 54.3,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "heuristic",
+              "runIndex": 1,
+              "episodeIndex": 11,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 82,
+              "enemyHpLeft": 24,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 1,
+              "missileHits": 2,
+              "minAltitude": 34,
+              "maxAltitude": 71.6,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "heuristicIntercept",
+                  "ap": 109,
+                  "alt": 49,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "heuristicIntercept",
+                  "ap": 116.3,
+                  "alt": 49.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "heuristicIntercept",
+                  "ap": 123.6,
+                  "alt": 50.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "heuristicIntercept",
+                  "ap": 127.8,
+                  "alt": 50.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "heuristicIntercept",
+                  "ap": 132.1,
+                  "alt": 51.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "heuristicIntercept",
+                  "ap": 136.4,
+                  "alt": 52.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "heuristicIntercept",
+                  "ap": 140.7,
+                  "alt": 53.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "heuristicIntercept",
+                  "ap": 144.9,
+                  "alt": 54.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "heuristicIntercept",
+                  "ap": 145,
+                  "alt": 55.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 56.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 57.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 58.2,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            }
+          ]
+        },
+        "hybrid": {
+          "metrics": {
+            "episodes": 120,
+            "winRate": 0.2333,
+            "surviveRate": 1,
+            "crashRate": 0,
+            "stallEventsPerEpisode": 0,
+            "avgStallRecoveryTurns": 0,
+            "avgHitsGun": 0.825,
+            "avgHitsMissile": 1.575,
+            "avgHpLeft": 94.58,
+            "avgEnemyHpLeft": 39.83,
+            "avgTurns": 64.64,
+            "minAltitude": 23.7,
+            "maxAltitude": 95.1,
+            "avgLowAltitudeTurns": 0,
+            "avgHighAltitudeTurns": 0.67,
+            "buildingCollisionRate": 0
+          },
+          "passed": true,
+          "safetyPassed": true,
+          "combatPassed": true,
+          "failedGates": [],
+          "failedCombatGates": [],
+          "failedSafetyGates": [],
+          "worstEpisodes": [
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "hybrid",
+              "runIndex": 0,
+              "episodeIndex": 22,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 71,
+              "enemyHpLeft": 26,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 0,
+              "missileHits": 2,
+              "minAltitude": 31.8,
+              "maxAltitude": 73.3,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "hybridIntercept",
+                  "ap": 120,
+                  "alt": 56.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "hybridIntercept",
+                  "ap": 126.2,
+                  "alt": 56.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "hybridIntercept",
+                  "ap": 132.4,
+                  "alt": 57.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "hybridIntercept",
+                  "ap": 138.7,
+                  "alt": 58.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 59.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 60,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 60.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 61.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 62.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 63.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 64.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 65.4,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "hybrid",
+              "runIndex": 0,
+              "episodeIndex": 2,
+              "win": true,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 74,
+              "enemyHpLeft": 0,
+              "turns": 14,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 1,
+              "missileHits": 3,
+              "minAltitude": 36.2,
+              "maxAltitude": 51.7,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "hybridIntercept",
+                  "ap": 113,
+                  "alt": 36.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "hybridIntercept",
+                  "ap": 120.1,
+                  "alt": 36.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "hybridIntercept",
+                  "ap": 127.3,
+                  "alt": 37.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "hybridIntercept",
+                  "ap": 134.4,
+                  "alt": 38.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "hybridIntercept",
+                  "ap": 141.6,
+                  "alt": 40,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 41.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 42.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "hybridIntercept",
+                  "ap": 145,
+                  "alt": 43.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 44.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 45.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 47.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 48.3,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "hybrid",
+              "runIndex": 0,
+              "episodeIndex": 23,
+              "win": false,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 76,
+              "enemyHpLeft": 46,
+              "turns": 80,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 4,
+              "missileHits": 0,
+              "minAltitude": 50.8,
+              "maxAltitude": 90.4,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "hybridIntercept",
+                  "ap": 93,
+                  "alt": 55.5,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "hybridIntercept",
+                  "ap": 99.9,
+                  "alt": 56,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "hybridIntercept",
+                  "ap": 106.7,
+                  "alt": 56.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "hybridIntercept",
+                  "ap": 113.6,
+                  "alt": 57.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "hybridIntercept",
+                  "ap": 120.5,
+                  "alt": 58.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "hybridIntercept",
+                  "ap": 124.4,
+                  "alt": 59.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "hybridIntercept",
+                  "ap": 128.4,
+                  "alt": 60.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "hybridIntercept",
+                  "ap": 132.3,
+                  "alt": 61.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "hybridIntercept",
+                  "ap": 136.2,
+                  "alt": 62.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "hybridIntercept",
+                  "ap": 136.9,
+                  "alt": 63.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "hybridIntercept",
+                  "ap": 140.9,
+                  "alt": 64.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 141.6,
+                  "alt": 66.1,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "hybrid",
+              "runIndex": 1,
+              "episodeIndex": 10,
+              "win": true,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 78,
+              "enemyHpLeft": 0,
+              "turns": 18,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 3,
+              "missileHits": 2,
+              "minAltitude": 61.7,
+              "maxAltitude": 81.7,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "hybridIntercept",
+                  "ap": 93,
+                  "alt": 61.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "hybridIntercept",
+                  "ap": 100.2,
+                  "alt": 62.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "hybridIntercept",
+                  "ap": 107.5,
+                  "alt": 63.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "hybridIntercept",
+                  "ap": 111.8,
+                  "alt": 63.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "hybridIntercept",
+                  "ap": 116,
+                  "alt": 64.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "hybridIntercept",
+                  "ap": 120.3,
+                  "alt": 65.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "hybridIntercept",
+                  "ap": 121.3,
+                  "alt": 66.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "hybridIntercept",
+                  "ap": 125.6,
+                  "alt": 67.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "hybridIntercept",
+                  "ap": 126.7,
+                  "alt": 68.8,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "hybridIntercept",
+                  "ap": 131,
+                  "alt": 70,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "hybridIntercept",
+                  "ap": 132,
+                  "alt": 71.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "hybridIntercept",
+                  "ap": 136.3,
+                  "alt": 72.4,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            },
+            {
+              "stageId": "A-open-sky",
+              "policyMode": "hybrid",
+              "runIndex": 2,
+              "episodeIndex": 16,
+              "win": true,
+              "survive": true,
+              "crash": false,
+              "crashReason": null,
+              "hpLeft": 78,
+              "enemyHpLeft": 0,
+              "turns": 15,
+              "stallEvents": 0,
+              "avgStallDuration": 0,
+              "gunHits": 1,
+              "missileHits": 3,
+              "minAltitude": 44.3,
+              "maxAltitude": 64.2,
+              "lowAltitudeTurns": 0,
+              "highAltitudeTurns": 0,
+              "minObstacleDistance": -1,
+              "trace": [
+                {
+                  "turn": 1,
+                  "state": "hybridIntercept",
+                  "ap": 98,
+                  "alt": 44.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 2,
+                  "state": "hybridIntercept",
+                  "ap": 105.2,
+                  "alt": 45.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 3,
+                  "state": "hybridIntercept",
+                  "ap": 112.4,
+                  "alt": 46.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 4,
+                  "state": "hybridIntercept",
+                  "ap": 119.6,
+                  "alt": 47.2,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 5,
+                  "state": "hybridIntercept",
+                  "ap": 126.8,
+                  "alt": 48.4,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 6,
+                  "state": "hybridIntercept",
+                  "ap": 131,
+                  "alt": 49.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 7,
+                  "state": "hybridIntercept",
+                  "ap": 132,
+                  "alt": 50.9,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 8,
+                  "state": "hybridIntercept",
+                  "ap": 136.2,
+                  "alt": 52.3,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 9,
+                  "state": "hybridIntercept",
+                  "ap": 137.3,
+                  "alt": 53.7,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 10,
+                  "state": "hybridIntercept",
+                  "ap": 141.5,
+                  "alt": 55.1,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 11,
+                  "state": "hybridIntercept",
+                  "ap": 142.5,
+                  "alt": 56.6,
+                  "cover": -1,
+                  "risk": "low"
+                },
+                {
+                  "turn": 12,
+                  "state": "missileAttack",
+                  "ap": 145,
+                  "alt": 58.1,
+                  "cover": -1,
+                  "risk": "low"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "passed": true,
+      "safetyPassed": true,
+      "combatPassed": true
+    }
+  ],
+  "notes": [
+    "Fast deterministic regression surrogate; use for before/after AI checks.",
+    "A pass here should be followed by in-game validation for full Three.js collision behavior.",
+    "Only stages with enforceCombatGates=true block overall pass on combat gate failures; others report combat metrics only."
+  ]
+}

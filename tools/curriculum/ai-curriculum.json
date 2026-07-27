@@ -17,7 +17,9 @@
       "avg_hits_gun",
       "avg_hits_missile",
       "avg_hp_left",
-      "avg_enemy_hp_left"
+      "avg_enemy_hp_left",
+      "avg_turns",
+      "win_rate"
     ]
   },
   "pass_gates": {
@@ -32,6 +34,7 @@
       "id": "A-open-sky",
       "name": "Open Sky Baseline",
       "variable_focus": "No buildings; validate pure flight and intercept behavior.",
+      "enforce_combat_gates": true,
       "environment": {
         "building_density": "none",
         "building_count": 0,
@@ -44,7 +47,10 @@
         "avg_stall_recovery_turns_max": 2.0,
         "max_altitude_max": 120,
         "avg_high_altitude_turns_max": 13,
-        "avg_enemy_hp_left_max": 78
+        "avg_enemy_hp_left_max": 72,
+        "avg_hits_gun_min": 0.15,
+        "avg_turns_max": 65,
+        "win_rate_min": 0.02
       }
     },
     {
